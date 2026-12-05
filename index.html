@@ -15,9 +15,10 @@
 <body data-theme="">
 <noscript>This little game needs JavaScript to run.</noscript>
 
-<!-- shifting pastel background layers (behind the game frame) -->
 <div class="bg" id="bg-main"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
 <div class="bg" id="bg-yes"></div>
+<div class="bg" id="bg-talk"></div>
+<div class="bg" id="bg-later"></div>
 <div class="bg" id="bg-no"></div>
 
 <main id="game">
@@ -31,182 +32,53 @@
     </svg>
   </button>
 
-  <!-- 1. BOOT -->
+  <!-- BOOT -->
   <section class="screen active" id="boot" aria-label="Start screen">
-    <div class="titlebox">
-      <h1>DARA.EXE</h1>
-      <p>a small game for Dara</p>
-    </div>
-
+    <div class="titlebox"><h1>DARA.EXE</h1><p>a small game for Dara</p></div>
     <svg id="consolesvg" viewBox="0 0 280 190" aria-hidden="true">
-      <!-- hard shadow + body -->
       <rect x="26" y="70" width="240" height="116" rx="18" fill="#3a2447"/>
       <rect x="20" y="64" width="240" height="116" rx="18" fill="#fff8ee" stroke="#3a2447" stroke-width="2.5"/>
       <rect x="20" y="64" width="240" height="30" rx="18" fill="#ffd1dc" stroke="#3a2447" stroke-width="2.5"/>
       <rect x="22" y="80" width="236" height="14" fill="#ffd1dc"/>
       <path d="M20 94H260" stroke="#3a2447" stroke-width="2.5"/>
-      <!-- cartridge slot -->
       <rect x="64" y="50" width="152" height="22" rx="5" fill="#3a2447"/>
-      <!-- the sliding cartridge -->
       <g class="bootcart">
         <rect x="76" y="-6" width="128" height="76" rx="8" fill="#d9c8ff" stroke="#3a2447" stroke-width="2.5"/>
         <path d="M90 6H190M90 12H190" stroke="#3a2447" stroke-opacity=".35" stroke-width="2"/>
         <rect x="92" y="20" width="96" height="36" rx="5" fill="#fff8ee" stroke="#3a2447" stroke-width="2"/>
         <path d="M140 49 L126 35 C120 28 126 20 134 22 C137 23 139 25 140 27 C141 25 143 23 146 22 C154 20 160 28 154 35 Z" fill="#ff6b81" stroke="#3a2447" stroke-width="2" stroke-linejoin="round"/>
       </g>
-      <!-- front lip hides the cartridge bottom -->
       <rect x="58" y="66" width="164" height="12" rx="4" fill="#fff8ee" stroke="#3a2447" stroke-width="2.5"/>
-      <!-- details -->
       <circle cx="46" cy="126" r="5" fill="#ff6b81" stroke="#3a2447" stroke-width="2"/>
       <path d="M92 118h12v-12h12v12h12v12h-12v12h-12v-12h-12z" transform="translate(-30 4)" fill="#3a2447"/>
       <circle cx="196" cy="128" r="11" fill="#ffd86b" stroke="#3a2447" stroke-width="2.5"/>
       <circle cx="224" cy="114" r="11" fill="#b8f0d8" stroke="#3a2447" stroke-width="2.5"/>
       <path d="M118 150H162M118 158H162M118 166H162" stroke="#3a2447" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
     </svg>
-
     <button id="startBtn" type="button"><span>PRESS START</span></button>
+    <button id="newGameBtn" class="textlink" type="button" hidden>new game</button>
   </section>
 
-  <!-- 2. THE ROOM -->
-  <section class="screen" id="room" aria-label="The room">
-    <div class="stagewrap">
-      <svg id="roomsvg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A cozy pastel bedroom with Dara standing in the middle">
-        <defs>
-          <pattern id="wallpat" width="26" height="26" patternUnits="userSpaceOnUse">
-            <rect width="26" height="26" fill="#ffd1dc"/>
-            <rect width="13" height="26" fill="#ffc8d6"/>
-            <circle cx="6.5" cy="13" r="2" fill="#fff8ee" fill-opacity=".55"/>
-          </pattern>
-          <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#fff3b0" stop-opacity=".7"/>
-            <stop offset="1" stop-color="#fff3b0" stop-opacity="0"/>
-          </linearGradient>
-          <radialGradient id="lampg">
-            <stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/>
-            <stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-
-        <!-- wall, baseboard, floor (extended so any screen shape is filled) -->
-        <rect x="-800" y="-800" width="2000" height="1130" fill="url(#wallpat)" opacity=".92"/>
-        <rect x="-800" y="322" width="2000" height="12" fill="#fff8ee" stroke="#3a2447" stroke-width="2.5"/>
-        <rect x="-800" y="334" width="2000" height="1200" fill="#f6cfa6"/>
-        <path d="M-800 368H1200M-800 408H1200M-800 452H1200M-800 502H1200" stroke="#3a2447" stroke-opacity=".16" stroke-width="2"/>
-
-        <!-- window -->
-        <rect x="6" y="34" width="152" height="7" rx="3" fill="#e0a877" stroke="#3a2447" stroke-width="2.5"/>
-        <rect x="24" y="48" width="116" height="124" rx="8" fill="#fff8ee" stroke="#3a2447" stroke-width="2.5"/>
-        <rect x="32" y="56" width="100" height="108" rx="3" fill="#b8e6ff"/>
-        <circle cx="110" cy="82" r="11" fill="#ffd86b" stroke="#3a2447" stroke-width="2"/>
-        <path d="M42 120a10 10 0 0 1 4-18a13 13 0 0 1 25 3a8 8 0 0 1 1 15z" fill="#fff8ee" stroke="#3a2447" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M82 56V164M32 110H132" stroke="#fff8ee" stroke-width="6"/>
-        <path d="M82 56V164M32 110H132" stroke="#3a2447" stroke-width="1.6" stroke-opacity=".6"/>
-        <path d="M12 40H38V178Q25 170 12 178Z" fill="#d9c8ff" stroke="#3a2447" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M126 40H152V178Q139 170 126 178Z" fill="#d9c8ff" stroke="#3a2447" stroke-width="2.5" stroke-linejoin="round"/>
-        <polygon points="36,166 128,166 262,334 122,334" fill="url(#beam)"/>
-
-        <!-- wall picture + shelf -->
-        <rect x="268" y="14" width="60" height="38" rx="4" fill="#fff8ee" stroke="#3a2447" stroke-width="2.5"/>
-        <rect x="274" y="20" width="48" height="26" rx="2" fill="#b8e6ff"/>
-        <path d="M298 42L286 31C282 27 286 21 291 23C294 24 296 26 298 28C300 26 302 24 305 23C310 21 314 27 310 31Z" fill="#ff6b81" stroke="#3a2447" stroke-width="1.8" stroke-linejoin="round"/>
-        <path d="M184 132L184 148L200 132Z M356 132L356 148L372 132Z" fill="#e0a877" stroke="#3a2447" stroke-width="2.5" stroke-linejoin="round"/>
-        <rect x="168" y="122" width="218" height="11" rx="3" fill="#e0a877" stroke="#3a2447" stroke-width="2.5"/>
-        <g id="shelfcarts"></g>
-
-        <!-- bed (left) -->
-        <rect x="-24" y="236" width="34" height="108" rx="9" fill="#d9c8ff" stroke="#3a2447" stroke-width="2.5"/>
-        <rect x="-8" y="338" width="10" height="26" rx="3" fill="#e0a877" stroke="#3a2447" stroke-width="2.5"/>
-        <rect x="124" y="338" width="10" height="26" rx="3" fill="#e0a877" stroke="#3a2447" stroke-width="2.5"/>
-        <rect x="-24" y="300" width="164" height="38" rx="9" fill="#fff8ee" stroke="#3a2447" stroke-width="2.5"/>
-        <rect x="128" y="288" width="12" height="62" rx="5" fill="#d9c8ff" stroke="#3a2447" stroke-width="2.5"/>
-        <rect x="2" y="276" width="52" height="28" rx="13" fill="#fff8ee" stroke="#3a2447" stroke-width="2.5"/>
-        <path d="M-24 296H122a10 10 0 0 1 10 10V332H-24Z" fill="#b8f0d8" stroke="#3a2447" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M-24 312H132" stroke="#3a2447" stroke-opacity=".3" stroke-width="2" stroke-dasharray="6 5"/>
-        <!-- plushies on the bed -->
-        <ellipse cx="86" cy="298" rx="14" ry="11" fill="#d9a273" stroke="#3a2447" stroke-width="2.2"/>
-        <circle cx="86" cy="282" r="14" fill="#d9a273" stroke="#3a2447" stroke-width="2.2"/>
-        <circle cx="75" cy="271" r="5.5" fill="#d9a273" stroke="#3a2447" stroke-width="2.2"/>
-        <circle cx="97" cy="271" r="5.5" fill="#d9a273" stroke="#3a2447" stroke-width="2.2"/>
-        <ellipse cx="86" cy="287" rx="6.5" ry="4.5" fill="#fff8ee" stroke="#3a2447" stroke-width="1.6"/>
-        <circle cx="81" cy="280" r="1.7" fill="#3a2447"/><circle cx="91" cy="280" r="1.7" fill="#3a2447"/>
-        <circle cx="86" cy="285" r="1.8" fill="#3a2447"/>
-        <ellipse cx="114" cy="292" rx="11" ry="10" fill="#fff0f4" stroke="#3a2447" stroke-width="2.2"/>
-        <ellipse cx="108" cy="271" rx="4.5" ry="12" fill="#fff0f4" stroke="#3a2447" stroke-width="2.2"/>
-        <ellipse cx="120" cy="271" rx="4.5" ry="12" fill="#fff0f4" stroke="#3a2447" stroke-width="2.2"/>
-        <ellipse cx="108" cy="273" rx="1.8" ry="7" fill="#ffd1dc"/><ellipse cx="120" cy="273" rx="1.8" ry="7" fill="#ffd1dc"/>
-        <circle cx="110" cy="290" r="1.5" fill="#3a2447"/><circle cx="118" cy="290" r="1.5" fill="#3a2447"/>
-        <circle cx="114" cy="294" r="1.7" fill="#ff6b81"/>
-
-        <!-- nightstand + lamp (right) -->
-        <rect x="318" y="344" width="9" height="18" rx="3" fill="#b78f6e" stroke="#3a2447" stroke-width="2.5"/>
-        <rect x="368" y="344" width="9" height="18" rx="3" fill="#b78f6e" stroke="#3a2447" stroke-width="2.5"/>
-        <rect x="312" y="292" width="72" height="54" rx="5" fill="#e0a877" stroke="#3a2447" stroke-width="2.5"/>
-        <rect x="320" y="304" width="56" height="20" rx="3" fill="#f0c196" stroke="#3a2447" stroke-width="2.2"/>
-        <circle cx="348" cy="314" r="3.4" fill="#ffd86b" stroke="#3a2447" stroke-width="1.6"/>
-        <rect x="345" y="266" width="6" height="26" fill="#b78f6e" stroke="#3a2447" stroke-width="2"/>
-        <ellipse cx="348" cy="292" rx="13" ry="4.5" fill="#b78f6e" stroke="#3a2447" stroke-width="2.2"/>
-        <polygon points="325,266 371,266 361,230 335,230" fill="#ffd86b" stroke="#3a2447" stroke-width="2.5" stroke-linejoin="round"/>
-        <circle class="lampglow" cx="348" cy="252" r="78" fill="url(#lampg)"/>
-
-        <!-- rug + cat plushie -->
-        <ellipse cx="200" cy="437" rx="130" ry="25" fill="#ffb3c6" stroke="#3a2447" stroke-width="2.5"/>
-        <ellipse cx="200" cy="437" rx="98" ry="17" fill="none" stroke="#fff8ee" stroke-width="3" stroke-dasharray="7 6"/>
-        <ellipse cx="338" cy="426" rx="17" ry="14" fill="#d9c8ff" stroke="#3a2447" stroke-width="2.4"/>
-        <circle cx="338" cy="404" r="13" fill="#d9c8ff" stroke="#3a2447" stroke-width="2.4"/>
-        <path d="M327 397L329 383L337 394ZM349 397L347 383L339 394Z" fill="#d9c8ff" stroke="#3a2447" stroke-width="2.2" stroke-linejoin="round"/>
-        <circle cx="333" cy="404" r="1.8" fill="#3a2447"/><circle cx="343" cy="404" r="1.8" fill="#3a2447"/>
-        <circle cx="338" cy="409" r="2" fill="#ff6b81"/>
-
-        <!-- DARA (original character) -->
-        <g transform="translate(200 0)">
-          <ellipse cx="0" cy="437" rx="42" ry="7" fill="#3a2447" opacity=".22"/>
-          <g class="dara">
-            <!-- long hair behind -->
-            <path d="M-45 256C-52 190 52 190 45 256L54 398Q0 416-54 398Z" fill="#2a1a38" stroke="#3a2447" stroke-width="2.5" stroke-linejoin="round"/>
-            <!-- legs + shoes -->
-            <rect x="-17" y="398" width="13" height="28" rx="5" fill="#ffe3d0" stroke="#3a2447" stroke-width="2.2"/>
-            <rect x="4" y="398" width="13" height="28" rx="5" fill="#ffe3d0" stroke="#3a2447" stroke-width="2.2"/>
-            <ellipse cx="-11" cy="431" rx="15" ry="6.5" fill="#ff6b81" stroke="#3a2447" stroke-width="2.2"/>
-            <ellipse cx="11" cy="431" rx="15" ry="6.5" fill="#ff6b81" stroke="#3a2447" stroke-width="2.2"/>
-            <!-- neck + dress -->
-            <rect x="-7" y="284" width="14" height="18" fill="#ffe3d0" stroke="#3a2447" stroke-width="2.2"/>
-            <path d="M-30 300Q0 291 30 300L47 404Q0 417-47 404Z" fill="#d9c8ff" stroke="#3a2447" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M-45 396Q0 409 45 396" fill="none" stroke="#fff8ee" stroke-width="3" stroke-dasharray="6 5"/>
-            <path d="M-14 296L0 310L14 296Q0 291-14 296Z" fill="#fff8ee" stroke="#3a2447" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M0 308L-12 301V315ZM0 308L12 301V315Z" fill="#ff6b81" stroke="#3a2447" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="0" cy="308" r="3.4" fill="#ff6b81" stroke="#3a2447" stroke-width="2"/>
-            <!-- arms (outlined with a thick line under a thinner one) -->
-            <path d="M-30 306C-45 318-49 340-45 356" stroke="#3a2447" stroke-width="15" stroke-linecap="round" fill="none"/>
-            <path d="M-30 306C-45 318-49 340-45 356" stroke="#d9c8ff" stroke-width="10" stroke-linecap="round" fill="none"/>
-            <path d="M30 306C45 318 49 340 45 356" stroke="#3a2447" stroke-width="15" stroke-linecap="round" fill="none"/>
-            <path d="M30 306C45 318 49 340 45 356" stroke="#d9c8ff" stroke-width="10" stroke-linecap="round" fill="none"/>
-            <circle cx="-45" cy="360" r="6.5" fill="#ffe3d0" stroke="#3a2447" stroke-width="2.2"/>
-            <circle cx="45" cy="360" r="6.5" fill="#ffe3d0" stroke="#3a2447" stroke-width="2.2"/>
-            <!-- head -->
-            <circle cx="0" cy="252" r="38" fill="#ffe3d0" stroke="#3a2447" stroke-width="2.5"/>
-            <path d="M-40 248C-46 270-44 292-34 304C-30 290-30 270-32 252Z" fill="#2a1a38" stroke="#3a2447" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M40 248C46 270 44 292 34 304C30 290 30 270 32 252Z" fill="#2a1a38" stroke="#3a2447" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M-40 250C-42 206 42 206 40 250C32 236 20 228 8 236C0 226-10 232-18 240C-26 234-34 240-40 250Z" fill="#2a1a38" stroke="#3a2447" stroke-width="2.5" stroke-linejoin="round"/>
-            <!-- soft eyes (blink) -->
-            <g class="eyes">
-              <ellipse cx="-14" cy="258" rx="6" ry="8.5" fill="#2a1a38"/>
-              <ellipse cx="14" cy="258" rx="6" ry="8.5" fill="#2a1a38"/>
-              <circle cx="-12" cy="254.5" r="2.4" fill="#fff"/><circle cx="-16.5" cy="261" r="1.1" fill="#fff"/>
-              <circle cx="16" cy="254.5" r="2.4" fill="#fff"/><circle cx="11.5" cy="261" r="1.1" fill="#fff"/>
-            </g>
-            <ellipse cx="-25" cy="268" rx="6.5" ry="3.6" fill="#ff6b81" opacity=".4"/>
-            <ellipse cx="25" cy="268" rx="6.5" ry="3.6" fill="#ff6b81" opacity=".4"/>
-            <path d="M-5 271Q0 276.5 5 271" fill="none" stroke="#3a2447" stroke-width="2" stroke-linecap="round"/>
-            <!-- small hair clip -->
-            <g transform="rotate(-22 27 234)">
-              <rect x="17" y="231" width="20" height="7" rx="3.5" fill="#ff6b81" stroke="#3a2447" stroke-width="1.8"/>
-              <circle cx="33" cy="234.5" r="2.4" fill="#ffd86b" stroke="#3a2447" stroke-width="1.2"/>
-            </g>
-          </g>
-        </g>
-      </svg>
+  <!-- THE GAME WORLD -->
+  <section class="screen" id="room" aria-label="The game">
+    <div class="stagewrap" id="stagewrap" data-tod="day" data-place="bedroom">
+      <div id="stage"></div>
       <div class="warmglow"></div>
+      <div id="photocard" hidden></div>
     </div>
+
+    <div id="hud" data-mode="intro">
+      <button class="hudbtn" id="menuBtn" type="button" aria-label="Menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#3a2447" stroke-width="3" stroke-linecap="round"/></svg>
+      </button>
+      <button class="hudbtn wide" id="mapBtn" type="button">MAP</button>
+      <button class="pill" id="contBtn" type="button">CONTINUE</button>
+      <div id="counters" aria-live="polite">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L4 13C0 9 3 3 8 4C10 4.5 11.500 6 12 7C12.500 6 14 4.500 16 4C21 3 24 9 20 13Z" fill="#ff6b81" stroke="#3a2447" stroke-width="2" stroke-linejoin="round"/></svg><b id="cMem">0</b>/<span id="tMem">12</span></span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15,9 22,9.500 16.500,14 18.500,21.500 12,17.500 5.500,21.500 7.500,14 2,9.500 9,9" fill="#ffd86b" stroke="#3a2447" stroke-width="2" stroke-linejoin="round"/></svg><b id="cStar">0</b>/<span id="tStar">6</span></span>
+      </div>
+    </div>
+    <div id="toast" role="status"></div>
 
     <div id="dialogue">
       <div id="savelabel"></div>
@@ -220,50 +92,89 @@
             <p id="psign" class="psign"></p>
           </div>
         </div>
-        <span id="cont" class="cont">continue</span>
         <span id="arrow" class="arrow" aria-hidden="true"></span>
       </div>
     </div>
 
-    <!-- 3. THE CHOICE -->
+    <!-- the question -->
     <div id="choice" role="dialog" aria-label="Dara, can we start again?">
       <div class="menubox">
-        <p>Dara... can we start again?</p>
-        <div class="menubtns">
-          <button class="menu-btn" id="yesBtn" type="button">YES</button>
-          <button class="menu-btn" id="noBtn" type="button">NO</button>
-        </div>
+        <p id="choiceText"></p>
+        <div class="choicegrid" id="choiceGrid"></div>
       </div>
     </div>
     <div id="scanflash"></div>
   </section>
 
-  <!-- 4a. YES ENDING -->
-  <section class="screen end" id="end-yes" aria-label="Ending">
+  <!-- ENDINGS (one template, filled from config.js) -->
+  <section class="screen end" id="end" data-kind="yes" aria-label="Ending">
     <div class="glow"></div>
-    <div class="banner b-yes">SAVE LOADED</div>
-    <div class="polwrap rv" style="--dl:1.4s"><div class="polaroid"><div class="ph" id="phYes"></div></div></div>
-    <p class="hand rv" style="--dl:3.2s">Thank you, Dara. I won't waste this.</p>
-    <p class="small rv" style="--dl:4.8s">Tell me when you're ready, and we'll go slowly.</p>
-    <a class="menu-btn linkbtn rv" id="tellme" style="--dl:6s" target="_blank" rel="noopener noreferrer">tell me</a>
-    <button class="again" id="againYes" type="button" style="--dl:7s">play again</button>
+    <div class="banner" id="eBanner"></div>
+    <div class="polwrap rv" id="ePolwrap"><div class="polaroid"><div class="ph" id="ePh"></div></div></div>
+    <p class="hand rv" id="eHand"></p>
+    <p class="small rv" id="eSmall"></p>
+    <a class="menu-btn linkbtn rv" id="eContact" target="_blank" rel="noopener noreferrer"></a>
+    <p class="goodbye" id="eGoodbye"></p>
+    <div class="endlinks again" id="eAgain">
+      <button class="textlink" id="againBtn" type="button">play again</button>
+      <button class="textlink" id="creditsBtn" type="button">credits</button>
+    </div>
   </section>
 
-  <!-- 4b. NO ENDING -->
-  <section class="screen end" id="end-no" aria-label="Ending">
-    <div class="banner b-no">CONNECTION CLOSED</div>
-    <div class="polwrap rv" style="--dl:1.8s"><div class="polaroid"><div class="ph" id="phNo"></div></div></div>
-    <p class="hand rv" style="--dl:3.6s">I understand. Thank you for reading this.</p>
-    <p class="small rv" style="--dl:5.4s">I'm sorry for the hurt. I won't chase you. I wish you peace, Dara. Take care of yourself.</p>
-    <p class="goodbye" style="--dl:8.4s">Goodbye, for now.</p>
-    <button class="again" id="againNo" type="button" style="--dl:6.5s">play again</button>
-  </section>
+  <!-- overlays -->
+  <div class="overlay" id="mapOv" role="dialog" aria-label="Map">
+    <div class="menubox">
+      <h2>WHERE TO?</h2>
+      <div id="mapList"></div>
+      <button class="menu-btn slim" id="mapClose" type="button">BACK</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="menuOv" role="dialog" aria-label="Menu">
+    <div class="menubox">
+      <h2>MENU</h2>
+      <div class="menulist">
+        <button class="menu-btn slim" id="mResume" type="button">RESUME</button>
+        <button class="menu-btn slim" id="mSpeed" type="button"></button>
+        <button class="menu-btn slim" id="mHints" type="button"></button>
+        <button class="menu-btn slim" id="mSkip" type="button">SKIP AHEAD</button>
+        <button class="menu-btn slim" id="mLeave" type="button">LEAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="miniOv" role="dialog" aria-label="Memory match">
+    <div class="menubox wide">
+      <h2>MEMORY MATCH</h2>
+      <p class="minisub" id="miniSub">Find the pairs. No timer, no rush.</p>
+      <div id="miniGrid"></div>
+      <button class="menu-btn slim" id="miniClose" type="button">CLOSE</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="photoOv" role="dialog" aria-label="Photo">
+    <figure class="lbfig">
+      <div class="polaroid big"><div class="ph" id="lbPh"></div></div>
+      <figcaption id="lbCap"></figcaption>
+      <p class="tapclose">tap to close</p>
+    </figure>
+  </div>
+
+  <div class="overlay" id="creditsOv" role="dialog" aria-label="Credits">
+    <div class="menubox credits">
+      <p class="c1" id="cr1"></p><p class="c2" id="cr2"></p><p class="c2" id="cr3"></p>
+      <p class="csecret" id="crSecret" hidden></p>
+      <button class="menu-btn slim" id="creditsClose" type="button">BACK</button>
+    </div>
+  </div>
 
   <div id="wipe" aria-hidden="true"></div>
   <div id="crt" aria-hidden="true"></div>
   <p class="sr-only" id="sr" aria-live="polite"></p>
 </main>
 
+<script src="config.js"></script>
+<script src="scenes.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

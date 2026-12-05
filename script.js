@@ -1,55 +1,48 @@
-/* DARA.EXE — all the logic. Edit the words and settings at the top. */
+/* DARA.EXE v2 — game logic. Words are in config.js, drawings in scenes.js. */
 (() => {
 "use strict";
-
-/* ================= SETTINGS ================= */
-// The YES ending shows a "tell me" button that opens this link (a chat, an email: "mailto:you@example.org", etc.).
-// While it is empty or still contains "example.com", the button stays hidden.
-const CONTACT_URL = "https://example.com";
-
-const SONG_URL = "assets/song.mp3";
-const YES_IMG  = "assets/yes.png";
-const NO_IMG   = "assets/no.png";
-const VOL_MAIN = 0.5;   // song volume after START
-const VOL_NO   = 0.15;  // song volume in the NO ending
-
-/* ================= WORDS ================= */
-const T = {
-  s1: { save: "SAVE 01 — Hi, Dara.",
-        text: "I know I'm maybe the last person you expected to hear from. I won't take much of your time." },
-  s2: { save: "SAVE 02 — What I'm sorry for",
-        text: "A misunderstanding broke us. I let it grow into something bigger, and I didn't protect what we had the way I should have. That's on me. I'm not here to make excuses. I'm just sorry." },
-  s3: { save: "SAVE 03 — What I remember",
-        glitch: "It was toxic sometimes. It was beautiful too. Both are true, and I own my part in the toxic." },
-  s4: { save: "SAVE 04 — What I've learned",
-        text: "I've learned that when you tell someone 'I love you,' you stay loyal to that, no matter what. Not just in words, but in every choice. The girl you love should never have to wonder if she's loved or wanted. She should feel it every single day. I didn't always make you feel that, Dara. I'm sorry. I'm learning to do better." },
-  s5: { save: "SAVE 05 — My promise",
-        big: "But I said I'll always wait for you, no matter what.",
-        small: "I meant it. I still do. Not as pressure. Just as the truth.",
-        sign: "- Denno" }
-};
-const CARTS = [
-  { title: "The Chase",   color: "#b8f0d8", icon: "heart", text: "How I chased you, until I could finally call you mine." },
-  { title: "Our Spot",    color: "#b8e6ff", icon: "leaf",  text: "Our spot. The grass where we always sat, laughing, talking, holding each other." },
-  { title: "Player Two",  color: "#ffd86b", icon: "p2",    text: "The first time you ever played your favorite game, because I taught you. You were so proud." },
-  { title: "Late Nights", color: "#d9c8ff", icon: "moon",  text: "The late nights when we talked for hours and time stopped existing." }
-];
-/* ============================================ */
-
-const $  = (s, r = document) => r.querySelector(s);
+const CFG = window.DARA_CONFIG, SC = window.DARA_SCENES;
+const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-const game = $("#game"), room = $("#room");
-let state = "boot"; // boot | starting | dialogue | choice | transition | end
+const game = $("#game"), room = $("#room"), wrap = $("#stagewrap"), hud = $("#hud");
+const SAVE_KEY = "dara.exe.v2";
+const SPEEDS = { slow: 40, normal: 26, fast: 12 };
+const fmt = (s, v = {}) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+const pick = a => a[(Math.random() * a.length) | 0];
+const contactOK = () => !!CFG.CONTACT_URL && !/example\.com/i.test(CFG.CONTACT_URL);
 
-/* ---------- music (fails silently if the file is missing) ---------- */
+let phase = "boot"; // boot | intro | hub | outro | promise | choice | transition | end
+let place = "bedroom";
+let save = { intro: false, found: [], stars: [], speed: "normal", hints: false };
+const found = new Set(), stars = new Set(), noteIdx = {};
+let lastAct = Date.now();
+
+/* ---------- saved progress ---------- */
+function loadSave() {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); if (s && typeof s === "object") save = Object.assign(save, s); } catch (e) {}
+  (save.found || []).forEach(f => CFG.memories[f] && found.add(f));
+  (save.stars || []).forEach(s => stars.add(s));
+}
+function writeSave() {
+  save.found = [...found]; save.stars = [...stars];
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+}
+function clearSave() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  save = { intro: false, found: [], stars: [], speed: "normal", hints: false };
+  found.clear(); stars.clear();
+}
+
+/* ---------- music ---------- */
 const Music = (() => {
-  let a = null, ok = true, fadeT = null, muted = false;
+  let a = null, ok = true, fadeT = null, muted = false, idx = 0, paused = false;
+  const tracks = CFG.songs && CFG.songs.length ? CFG.songs : [];
   function ensure() {
-    if (a) return;
+    if (a || !tracks.length) return;
     a = new Audio(); a.loop = true; a.preload = "auto"; a.volume = 0; a.muted = muted;
     a.addEventListener("error", () => { ok = false; });
-    a.src = SONG_URL;
+    a.src = tracks[0].file;
   }
   function fadeTo(v, ms) {
     if (!a) return;
@@ -61,39 +54,48 @@ const Music = (() => {
       if (k >= 1) clearInterval(fadeT);
     }, 50);
   }
+  const play = () => { const p = a.play(); if (p && p.catch) p.catch(() => {}); };
   return {
-    start() { ensure(); if (!ok) return; const p = a.play(); if (p && p.catch) p.catch(() => {}); fadeTo(VOL_MAIN, 3000); },
-    fadeTo(v, ms = 2500) { if (ok) fadeTo(v, ms); },
+    count: () => tracks.length,
+    start() { ensure(); if (!a || !ok) return; paused = false; play(); fadeTo(CFG.VOL_MAIN, 3000); },
+    fadeTo(v, ms = 2500) { if (a && ok) fadeTo(v, ms); },
     stop() { if (!a) return; clearInterval(fadeT); a.pause(); try { a.currentTime = 0; a.volume = 0; } catch (e) {} },
-    toggle() { muted = !muted; if (a) a.muted = muted; return muted; }
+    toggle() { muted = !muted; if (a) a.muted = muted; return muted; },
+    next() { if (!a || tracks.length < 2) return null; idx = (idx + 1) % tracks.length; a.src = tracks[idx].file; paused = false; play(); return tracks[idx].title; },
+    pauseToggle() { if (!a) return null; paused = !paused; if (paused) a.pause(); else play(); return paused; }
   };
 })();
 
-/* ---------- ending pictures (cute drawn fallbacks if a file is missing) ---------- */
+/* ---------- pictures (drawn fallbacks if a file is missing) ---------- */
+const OUT = 'stroke="#3a2447" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const FALLBACK = {
-  yes: '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#ffe5b4"/><path d="M50 80 L23 53 C11 40 21 19 38 23 C44 25 48 29 50 33 C52 29 56 25 62 23 C79 19 89 40 77 53 Z" fill="#ff6b81" stroke="#3a2447" stroke-width="3" stroke-linejoin="round"/><path d="M18 82h5M20.5 79.5v5M80 16h5M82.5 13.5v5M12 34h4M14 32v4" stroke="#3a2447" stroke-width="2" stroke-linecap="round"/></svg>',
-  no:  '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#cfd9ea"/><path d="M26 56a14 14 0 0 1 3-27a20 20 0 0 1 38 5a12 12 0 0 1 3 22z" fill="#fff8ee" stroke="#3a2447" stroke-width="3" stroke-linejoin="round"/><path d="M36 66v10M50 70v12M64 66v10" stroke="#6f93c4" stroke-width="3.5" stroke-linecap="round"/></svg>'
+  yes: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#ffe5b4"/><path d="M50 80 L23 53 C11 40 21 19 38 23 C44 25 48 29 50 33 C52 29 56 25 62 23 C79 19 89 40 77 53 Z" fill="#ff6b81" ${OUT}/><path d="M18 82h5M20.5 79.5v5M80 16h5M82.5 13.5v5M12 34h4M14 32v4" ${OUT} stroke-width="2"/></svg>`,
+  talk: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#d4f5e6"/><path d="M14 22h46a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H34l-12 10V56h-8a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6z" fill="#fff8ee" ${OUT}/><path d="M44 50h40a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6h-6v10L66 82H44a6 6 0 0 1-6-6V56a6 6 0 0 1 6-6z" fill="#ffd1dc" ${OUT} transform="translate(-2 -4)"/><path d="M24 36h28M24 44h16" ${OUT} stroke-width="2.5"/></svg>`,
+  later: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#d9ccf6"/><path d="M62 18a32 32 0 1 0 22 56A26 26 0 0 1 62 18z" fill="#fff3b0" ${OUT}/><path d="M24 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM78 50l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffd86b" ${OUT} stroke-width="2"/></svg>`,
+  no: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#cfd9ea"/><path d="M26 56a14 14 0 0 1 3-27a20 20 0 0 1 38 5a12 12 0 0 1 3 22z" fill="#fff8ee" ${OUT}/><path d="M36 66v10M50 70v12M64 66v10" stroke="#6f93c4" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  photo: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#ffd1dc"/><path d="M50 78 L24 52 C13 40 22 21 38 25 C44 27 48 31 50 35 C52 31 56 27 62 25 C78 21 87 40 76 52 Z" fill="#ff6b81" ${OUT}/></svg>`
 };
 function loadImg(src, alt) {
-  return new Promise(res => { const im = new Image(); im.alt = alt; im.decoding = "async"; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  return new Promise(res => { const im = new Image(); im.alt = alt || ""; im.decoding = "async"; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 }
-let imgs = null;
-function preloadImages() {
-  if (imgs) return;
-  imgs = { yes: loadImg(YES_IMG, "A happy picture of the two of us"), no: loadImg(NO_IMG, "A sad picture") };
+async function fillPicture(el, src, alt, fb) {
+  el.innerHTML = FALLBACK[fb] || FALLBACK.photo;
+  if (!src) return;
+  const im = await loadImg(src, alt);
+  if (im) { el.innerHTML = ""; el.appendChild(im); }
 }
 
-/* ---------- floating pixel stars/hearts, hearts, rain ---------- */
+/* ---------- floating pixel hearts / stars / rain ---------- */
 const FX = (() => {
   const cv = $("#fx"), ctx = cv.getContext("2d");
-  let W = 0, H = 0, mode = "ambient", parts = [], acc = 0, last = 0, running = false;
+  let W = 0, H = 0, mode = "ambient", parts = [], acc = 0, last = 0;
   const COLS = ["#ff6b81", "#ffd1dc", "#ffd86b", "#d9c8ff", "#b8f0d8", "#b8e6ff", "#ff9db0"];
   const SPR = {
     heart: [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."],
-    star:  ["..X..", "..X..", "XXXXX", "..X..", "..X.."],
+    star: ["..X..", "..X..", "XXXXX", "..X..", "..X.."],
     spark: [".X.", "XXX", ".X."]
   };
-  const RATE = { ambient: 0.8, hearts: 9, rain: 42 };
+  const RATE = { ambient: 0.8, hearts: 9, rain: 42, stars: 3 };
   function resize() {
     const r = game.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = Math.round(r.width); H = Math.round(r.height);
@@ -105,11 +107,13 @@ const FX = (() => {
       parts.push({ k: R() < 0.55 ? "heart" : "star", x: R() * W, y: H + 12, vy: -(14 + R() * 20), s: 2 + ((R() * 2) | 0), c: col, a: 0.5, ph: R() * 6.28, sw: 6 + R() * 10 });
     else if (mode === "hearts")
       parts.push({ k: ["heart", "heart", "spark", "star"][(R() * 4) | 0], x: R() * W, y: -14, vy: 34 + R() * 50, s: 2 + ((R() * 3) | 0), c: col, a: 0.9, ph: R() * 6.28, sw: 8 + R() * 14 });
+    else if (mode === "stars")
+      parts.push({ k: R() < 0.7 ? "star" : "spark", x: R() * W, y: -14, vy: 10 + R() * 14, s: 2 + ((R() * 2) | 0), c: ["#fff3b0", "#d9c8ff", "#ffffff"][(R() * 3) | 0], a: 0.75, ph: R() * 6.28, sw: 4 + R() * 6 });
     else
       parts.push({ k: "rain", x: R() * W, y: -16, vy: 240 + R() * 120, s: 2, len: 8 + ((R() * 10) | 0), c: "#a9c9ee", a: 0.55, ph: 0, sw: 0 });
   }
   function draw(p) {
-    ctx.globalAlpha = p.a; ctx.fillStyle = p.c;
+    ctx.globalAlpha = Math.max(0, p.a); ctx.fillStyle = p.c;
     if (p.k === "rain") { ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.len); return; }
     const sp = SPR[p.k], x0 = Math.round(p.x + Math.sin(p.ph) * p.sw), y0 = Math.round(p.y);
     for (let r = 0; r < sp.length; r++) for (let c = 0; c < sp[r].length; c++)
@@ -129,8 +133,7 @@ const FX = (() => {
     ctx.globalAlpha = 1;
   }
   return {
-    init() { if (reduce) return; resize(); window.addEventListener("resize", resize); running = true; requestAnimationFrame(frame); },
-    // switching mood: whatever is already on screen fades out so it never clashes (no hearts in the NO ending)
+    init() { if (reduce) return; resize(); window.addEventListener("resize", resize); requestAnimationFrame(frame); },
     mode(m) { if (m !== mode) parts.forEach(p => { p.die = true; }); mode = m; }
   };
 })();
@@ -155,46 +158,55 @@ function wipe(mid) {
   });
 }
 
-/* ---------- cartridges (drawn into the shelf) ---------- */
-const ICONS = {
-  heart: '<path d="M22 32 L14 24 C10 20 13 14 18 15 C20 15.5 21.5 17 22 18 C22.5 17 24 15.5 26 15 C31 14 34 20 30 24 Z" fill="#ff6b81" stroke="#3a2447" stroke-width="1.6" stroke-linejoin="round"/>',
-  leaf:  '<path d="M13 32C13 21 21 14 32 14C32 25 25 32 13 32Z" fill="#6fd3a0" stroke="#3a2447" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 30L28 18" stroke="#3a2447" stroke-width="1.4" stroke-linecap="round"/>',
-  p2:    '<text x="22" y="30" text-anchor="middle" font-family="\'Press Start 2P\',monospace" font-size="10" fill="#3a2447">P2</text>',
-  moon:  '<path d="M28 15A9.5 9.5 0 1 0 31 30A7.5 7.5 0 1 1 28 15Z" fill="#ffd86b" stroke="#3a2447" stroke-width="1.6" stroke-linejoin="round"/>'
-};
-const shelf = $("#shelfcarts");
-CARTS.forEach((c, i) => {
-  shelf.insertAdjacentHTML("beforeend",
-    `<g transform="translate(${176 + i * 50} 64)"><g class="cart" tabindex="0" role="button" data-i="${i}" aria-label="Cartridge ${i + 1}: ${c.title}">
-      <title>${c.title}</title>
-      <rect x="-4" y="-4" width="52" height="66" fill="#000" fill-opacity="0"/>
-      <rect class="cartbody" x="0" y="0" width="44" height="58" rx="6" fill="${c.color}" stroke="#3a2447" stroke-width="2.5"/>
-      <path d="M9 5.5H35M9 9H35" stroke="#3a2447" stroke-opacity=".35" stroke-width="1.5"/>
-      <rect x="6" y="13" width="32" height="27" rx="3" fill="#fff8ee" stroke="#3a2447" stroke-width="2"/>
-      <g transform="translate(0 2)">${ICONS[c.icon]}</g>
-      <rect x="9" y="45" width="26" height="8" rx="2" fill="#3a2447" fill-opacity=".28"/>
-      <g class="tick"><circle cx="40" cy="6" r="8" fill="#fff8ee" stroke="#3a2447" stroke-width="2"/><path d="M36 6l3 3l5-6" fill="none" stroke="#ff6b81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
-    </g></g>`);
-});
-const cartEls = $$(".cart");
-cartEls.forEach(el => {
-  // blur afterwards so Enter / Space go back to advancing the dialogue instead of re-opening this cartridge
-  const open = e => { e.stopPropagation(); openCart(+el.dataset.i); el.blur(); };
-  el.addEventListener("click", open);
-  el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
-});
+/* ---------- build the five places ---------- */
+const stage = $("#stage");
+stage.innerHTML = SC.order.map(id =>
+  `<svg class="sc" id="sc-${id}" viewBox="0 -44 400 544" preserveAspectRatio="xMidYMax meet" role="group" aria-label="${CFG.places[id].name}">${SC.render(id, CFG)}</svg>`
+).join("");
+const TOTAL_MEM = Object.keys(CFG.memories).length;
+const TOTAL_STAR = $$(".hs[data-type=star]", stage).length;
+$("#tMem").textContent = TOTAL_MEM; $("#tStar").textContent = TOTAL_STAR;
+
+function refreshMarks() {
+  $$(".hs", stage).forEach(el => {
+    const t = el.dataset.type, ref = el.dataset.ref;
+    if (t === "mem") el.classList.toggle("done", found.has(ref));
+    if (t === "star") el.classList.toggle("collected", stars.has(ref));
+    if (t === "chest") el.classList.toggle("done", found.has("chest"));
+  });
+  $("#cMem").textContent = found.size; $("#cStar").textContent = stars.size;
+  hud.classList.toggle("can", found.size >= CFG.NEED_MEMORIES);
+}
+
+/* ---------- places + time of day ---------- */
+const TOD = ["day", "sunset", "night"];
+function hourTod() { const h = new Date().getHours(); return h >= 6 && h < 17 ? "day" : h < 20 && h >= 17 ? "sunset" : "night"; }
+wrap.dataset.tod = hourTod();
+function setPlace(id) {
+  place = id;
+  wrap.dataset.place = id;
+  $$(".sc", stage).forEach(s => s.classList.toggle("active", s.id === "sc-" + id));
+  $("#photocard").hidden = true;
+  lastAct = Date.now();
+}
+
+/* ---------- toast ---------- */
+let toastT = null;
+function toast(text, ms = 3400) {
+  const t = $("#toast"); t.textContent = text; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms);
+}
 
 /* ---------- dialogue engine ---------- */
-const dtext = $("#dtext"), savelabel = $("#savelabel"), nametag = $("#nametag"), arrow = $("#arrow"), cont = $("#cont"),
-      dialogue = $("#dialogue"), sr = $("#sr"), pbig = $("#pbig"), psmall = $("#psmall"), psign = $("#psign");
-let step = 0, typer = null, memoryShown = false, promiseBusy = false, promiseTimers = [];
-const opened = new Set();
-
-function setSave(t) { savelabel.textContent = t; savelabel.classList.remove("pop"); void savelabel.offsetWidth; savelabel.classList.add("pop"); }
-
-// Types text into el. The not-yet-typed rest stays in the layout (invisible) so the box never changes size mid-line.
-function typeInto(el, text, done, speed = 26) {
+const dtext = $("#dtext"), savelabel = $("#savelabel"), nametag = $("#nametag"), arrow = $("#arrow"), dlg = $("#dialogue");
+let typer = null, queue = [], curDone = null, lineDone = true;
+function setSave(t) {
+  savelabel.textContent = t || ""; savelabel.style.visibility = t ? "visible" : "hidden";
+  savelabel.classList.remove("pop"); void savelabel.offsetWidth; savelabel.classList.add("pop");
+}
+function typeInto(el, text, done) {
   if (typer) typer.cancel();
+  const speed = SPEEDS[save.speed] || 26;
   el.textContent = "";
   const a = document.createElement("span"), b = document.createElement("span");
   b.style.visibility = "hidden"; b.textContent = text; el.append(a, b);
@@ -210,164 +222,408 @@ function typeInto(el, text, done, speed = 26) {
   };
   timer = setTimeout(tick, speed);
 }
-
-function say(save, text, o = {}) {
-  setSave(save); nametag.textContent = o.tag || "Denno";
-  dtext.classList.toggle("hint", !!o.hint);
-  arrow.classList.remove("on"); cont.classList.remove("on");
-  sr.textContent = text;
-  typeInto(dtext, text, () => { if (!o.noArrow) arrow.classList.add("on"); if (o.after) o.after(); }, o.speed);
-}
-
-const steps = [
-  { t: "line", save: T.s1.save, text: T.s1.text },
-  { t: "line", save: T.s2.save, text: T.s2.text },
-  { t: "pick" },
-  { t: "line", save: T.s3.save, text: T.s3.glitch, fx: "glitch" },
-  { t: "line", save: T.s4.save, text: T.s4.text },
-  { t: "promise" },
-  { t: "choice" }
-];
-
-function runStep() {
-  const s = steps[step];
-  dialogue.classList.toggle("promise", s.t === "promise");
-  if (step > 2) cartEls.forEach(c => c.classList.add("locked"));
-  if (s.t === "line") { if (s.fx === "glitch") glitch(); say(s.save, s.text); }
-  else if (s.t === "pick") { showCarts(); showHint(); }
-  else if (s.t === "promise") startPromise();
-  else if (s.t === "choice") { state = "choice"; room.classList.add("choosing"); }
-}
-function next() { step++; runStep(); }
-
-function showCarts() {
-  cartEls.forEach((c, i) => { c.style.transitionDelay = (i * 130) + "ms"; c.classList.add("show"); });
-  setTimeout(() => cartEls.forEach(c => c.style.transitionDelay = ""), 1000);
-}
-function showHint() {
-  memoryShown = false;
-  say(T.s3.save, "Pick a cartridge from the shelf. (" + opened.size + "/" + CARTS.length + ")", { hint: true, noArrow: true, tag: "SYSTEM", speed: 18 });
-}
-function openCart(i) {
-  if (state !== "dialogue" || steps[step].t !== "pick") return;
-  opened.add(i); cartEls[i].classList.add("opened"); memoryShown = true;
-  const c = CARTS[i];
-  say("SAVE 03 — " + c.title, c.text, { after: () => { if (opened.size === CARTS.length) cont.classList.add("on"); } });
-}
-
 function glitch() {
   if (reduce) return;
   room.classList.add("glitching");
-  setTimeout(() => room.classList.remove("glitching"), 1050);
+  setTimeout(() => room.classList.remove("glitching"), 1100);
 }
-
-function startPromise() {
-  setSave(T.s5.save); nametag.textContent = "Denno";
-  arrow.classList.remove("on"); cont.classList.remove("on");
-  room.classList.add("warm");
-  psmall.textContent = T.s5.small; psign.textContent = T.s5.sign;
-  psmall.classList.remove("show"); psign.classList.remove("show");
-  sr.textContent = T.s5.big + " " + T.s5.small + " " + T.s5.sign;
-  promiseBusy = true;
-  typeInto(pbig, T.s5.big, revealRest, 34);
+function playLines(lines, onDone) {
+  queue = lines.slice(); curDone = onDone || null;
+  nextLine();
 }
-function revealRest() {
-  const d = reduce ? 0 : 1;
-  promiseTimers = [
-    setTimeout(() => psmall.classList.add("show"), 500 * d),
-    setTimeout(() => psign.classList.add("show"), 1600 * d),
-    setTimeout(() => { promiseBusy = false; arrow.classList.add("on"); }, 2800 * d)
-  ];
-}
-function finishPromise() {
-  promiseTimers.forEach(clearTimeout);
-  psmall.classList.add("show"); psign.classList.add("show");
-  promiseBusy = false; arrow.classList.add("on");
-}
-
-function advance() {
-  if (state !== "dialogue") return;
-  if (typer) { typer.finish(); return; }
-  if (promiseBusy) { finishPromise(); return; }
-  const s = steps[step];
-  if (s.t === "pick") {
-    if (opened.size === CARTS.length && memoryShown) next();
-    else if (memoryShown) showHint();
+function nextLine() {
+  if (!queue.length) {
+    arrow.classList.remove("on");
+    const cb = curDone; curDone = null; lineDone = true;
+    if (cb) cb();
     return;
   }
-  next();
+  const l = queue.shift();
+  lineDone = false; arrow.classList.remove("on");
+  if (l.save !== undefined) setSave(l.save);
+  nametag.textContent = l.name || "Denno";
+  if (l.photo !== undefined) showPhotoCard(l.photo); else if (l.keepPhoto !== true) $("#photocard").hidden = true;
+  $("#sr").textContent = l.text;
+  if (l.fx === "glitch") glitch();
+  typeInto(dtext, l.text, () => { lineDone = true; if (queue.length || curDone) arrow.classList.add("on"); });
 }
-room.addEventListener("click", e => {
-  if (e.target.closest(".cart, #choice, #mute")) return;
-  advance();
-});
-document.addEventListener("keydown", e => {
-  if ((e.key === "Enter" || e.key === " ") && !e.target.closest("button, a, [role=button]")) { e.preventDefault(); advance(); }
-});
+function advance() {
+  if (!["intro", "hub", "outro"].includes(phase)) return;
+  if (typer) { typer.finish(); return; }
+  if (lineDone && (queue.length || curDone)) nextLine();
+}
+function showPhotoCard(src) {
+  const pc = $("#photocard");
+  if (!src) { pc.hidden = true; return; }
+  const im = new Image(); im.alt = "";
+  im.onload = () => { pc.innerHTML = ""; pc.appendChild(im); pc.hidden = false; };
+  im.onerror = () => { pc.hidden = true; };
+  im.src = src;
+}
 
-/* ---------- start, choice, endings, restart ---------- */
-$("#startBtn").addEventListener("click", () => {
-  if (state !== "boot") return;
-  state = "starting";
-  $("#startBtn").blur();
-  preloadImages(); Music.start(); setScreen("room");
-  setTimeout(() => { state = "dialogue"; step = 0; runStep(); }, reduce ? 0 : 600);
+/* ---------- HUD ---------- */
+function setHud(m) { hud.dataset.mode = m; }
+function openOv(id) { $("#" + id).classList.add("open"); }
+function closeOv(id) { $("#" + id).classList.remove("open"); }
+const anyOverlay = () => $$(".overlay.open").length > 0;
+
+/* ---------- memories ---------- */
+function openMemory(ref) {
+  const m = CFG.memories[ref]; if (!m) return;
+  const arr = Array.isArray(m.text) ? m.text : [m.text];
+  const label = (m.tag || "MEMORY") + " — " + m.title;
+  const wasFound = found.has(ref), before = found.size;
+  found.add(ref); writeSave(); refreshMarks();
+  playLines(arr.map((t, i) => (i === 0 ? { save: label, text: t, photo: m.photo || "" } : { text: t, keepPhoto: true })));
+  if (!wasFound && before < CFG.NEED_MEMORIES && found.size >= CFG.NEED_MEMORIES) setTimeout(() => toast(CFG.unlockToast), 700);
+}
+function say(text, label) { playLines([{ save: label === undefined ? "" : label, text }]); }
+
+/* ---------- memory-match mini-game ---------- */
+const ICONS = [
+  '<path d="M12 21L4 13C0 9 3 3 8 4C10 4.500 11.500 6 12 7C12.500 6 14 4.500 16 4C21 3 24 9 20 13Z" fill="#ff6b81"/>',
+  '<polygon points="12,2 15,9 22,9.500 16.500,14 18.500,21.500 12,17.500 5.500,21.500 7.500,14 2,9.500 9,9" fill="#ffd86b"/>',
+  '<path d="M16 3a9 9 0 1 0 5 15A7 7 0 0 1 16 3z" fill="#d9c8ff"/>',
+  '<rect x="2" y="8" width="20" height="10" rx="5" fill="#b8e6ff"/><path d="M7 10v6M4 13h6" /><circle cx="16" cy="12" r="1.200" fill="#3a2447"/><circle cx="18.500" cy="14.500" r="1.200" fill="#3a2447"/>',
+  '<path d="M5 20C3 10 10 4 20 4C20 14 14 21 5 20z" fill="#b8f0d8"/><path d="M5 20L14 11"/>',
+  '<path d="M4 12h16v8H4z" fill="#ffd1dc"/><path d="M4 12c0-4 4-4 8-4s8 0 8 4" fill="#fff8ee"/><path d="M12 8V4" /><circle cx="12" cy="3.500" r="1.300" fill="#ff6b81"/>'
+];
+let miniLock = false, miniWon = false;
+function openMini() {
+  const grid = $("#miniGrid"); grid.innerHTML = "";
+  $("#miniSub").textContent = "Find the pairs. No timer, no rush.";
+  miniLock = false; miniWon = false;
+  const deck = [...ICONS.keys(), ...ICONS.keys()].sort(() => Math.random() - 0.5);
+  let first = null, matched = 0;
+  deck.forEach((k, i) => {
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "mcard"; c.setAttribute("aria-label", "Card " + (i + 1));
+    c.innerHTML = `<span class="in"><span class="b">?</span><span class="f"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2447" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg></span></span>`;
+    c.addEventListener("click", () => {
+      if (miniLock || c.classList.contains("up") || c.classList.contains("ok")) return;
+      c.classList.add("up");
+      if (first === null) { first = c; return; }
+      const a = first; first = null;
+      if (a.dataset.k === String(k)) {
+        a.classList.add("ok"); c.classList.add("ok"); matched++;
+        if (matched === ICONS.length) {
+          miniWon = true;
+          $("#miniSub").textContent = "You cleared it!";
+          setTimeout(() => { closeOv("miniOv"); openMemory("win"); }, 1100);
+        }
+      } else {
+        miniLock = true;
+        setTimeout(() => { a.classList.remove("up"); c.classList.remove("up"); miniLock = false; }, 800);
+      }
+    });
+    c.dataset.k = k;
+    grid.appendChild(c);
+  });
+  openOv("miniOv");
+}
+
+/* ---------- photo lightbox ---------- */
+const viewed = new Set();
+function openPhoto(i) {
+  const p = CFG.photos[i]; if (!p) return;
+  viewed.add(i);
+  const el = $(`.hs[data-type=photo][data-ref="${i}"]`, stage); if (el) el.classList.add("done");
+  fillPicture($("#lbPh"), p.src, p.caption, "photo");
+  $("#lbCap").textContent = p.caption || "";
+  openOv("photoOv");
+}
+
+/* ---------- map ---------- */
+function openMap() {
+  const list = $("#mapList"); list.innerHTML = "";
+  const colors = { bedroom: "#ffd1dc", spot: "#b8f0d8", game: "#d9c8ff", night: "#262a63", attic: "#e8c39e" };
+  SC.order.forEach(id => {
+    const ids = Object.keys(CFG.memories).filter(k => CFG.memories[k].place === id);
+    const n = ids.filter(k => found.has(k)).length;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "map-btn" + (id === place ? " here" : "");
+    b.innerHTML = `<span class="mi" style="background:${colors[id]}"></span><span class="mn">${CFG.places[id].name}</span><span class="mc">${n}/${ids.length}</span>`;
+    b.addEventListener("click", () => { closeOv("mapOv"); goPlace(id); });
+    list.appendChild(b);
+  });
+  openOv("mapOv");
+}
+function goPlace(id) {
+  if (phase !== "hub") return;
+  setPlace(id);
+  say(CFG.places[id].enter, CFG.places[id].name.toUpperCase());
+}
+
+/* ---------- hotspot actions ---------- */
+function useHotspot(el) {
+  if (phase !== "hub" || anyOverlay()) return;
+  lastAct = Date.now();
+  const t = el.dataset.type, ref = el.dataset.ref;
+  if (t === "mem") return openMemory(ref);
+  if (t === "note") {
+    const lines = CFG.notes[ref] || ["..."];
+    el.classList.add("done");
+    const i = (noteIdx[ref] = ((noteIdx[ref] ?? -1) + 1));
+    return playLines([{ save: "", text: lines[i % lines.length] }]);
+  }
+  if (t === "star") {
+    stars.add(ref); writeSave(); refreshMarks();
+    if (stars.size >= TOTAL_STAR) { toast(CFG.starsAll, 4200); }
+    else toast(fmt(CFG.starFound, { n: stars.size, total: TOTAL_STAR }));
+    return;
+  }
+  if (t === "window") {
+    const next = TOD[(TOD.indexOf(wrap.dataset.tod) + 1) % TOD.length];
+    wrap.dataset.tod = next;
+    return say(CFG.windowLines[next], "");
+  }
+  if (t === "lamp") {
+    const off = wrap.classList.toggle("lamp-off");
+    return say(off ? CFG.lampLines.off : CFG.lampLines.on, "");
+  }
+  if (t === "record") {
+    if (Music.count() > 1) {
+      const title = Music.next();
+      return say(title ? fmt(CFG.recordLines.now, { title }) : CFG.recordLines.paused, "");
+    }
+    const p = Music.pauseToggle();
+    return say(p ? CFG.recordLines.paused : CFG.recordLines.resumed, "");
+  }
+  if (t === "dara") return say(pick(CFG.daraLines), "");
+  if (t === "tv") return openMini();
+  if (t === "photo") return openPhoto(+ref);
+  if (t === "chest") {
+    const others = [...found].filter(k => k !== "chest").length;
+    if (others >= CFG.NEED_MEMORIES) return openMemory("chest");
+    return say(fmt(CFG.chestLocked, { n: others, need: CFG.NEED_MEMORIES }), "");
+  }
+}
+stage.addEventListener("click", e => {
+  const el = e.target.closest(".hs");
+  if (phase === "hub") { if (el) { useHotspot(el); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } return; }
+  if (phase === "intro" || phase === "outro") advance();
 });
+stage.addEventListener("keydown", e => {
+  const el = e.target.closest && e.target.closest(".hs");
+  if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); useHotspot(el); el.blur(); }
+});
+dlg.addEventListener("click", () => { if (phase === "promise") advancePromise(); else advance(); });
+
+/* ---------- hub / flow ---------- */
+function setHints(on) { save.hints = on; wrap.classList.toggle("hints", on); }
+function enterHub(welcome) {
+  phase = "hub"; setHud("hub");
+  save.intro = true; writeSave();
+  setPlace("bedroom");
+  refreshMarks();
+  playLines([{ save: CFG.hubSave, text: welcome ? CFG.welcomeBack : fmt(CFG.hubIntro, { need: CFG.NEED_MEMORIES }) }]);
+}
+function startIntro() { phase = "intro"; setHud("intro"); setPlace("bedroom"); playLines(CFG.intro, () => enterHub(false)); }
+
+function startOutro() {
+  if (phase !== "hub") return;
+  closeAllOv();
+  phase = "outro"; setHud("outro");
+  $("#photocard").hidden = true;
+  playLines(CFG.outro, () => { room.classList.add("warm"); startPromise(); });
+}
+
+/* the handwritten promise */
+let pStage = 0, pTimers = [];
+function startPromise() {
+  phase = "promise"; setHud("promise");
+  const P = CFG.promise;
+  dlg.classList.add("promise");
+  nametag.textContent = "Denno";
+  setSave(P.save);
+  $("#psmall").textContent = P.small; $("#psign").textContent = P.sign;
+  $("#psmall").classList.remove("show"); $("#psign").classList.remove("show");
+  pStage = 0; arrow.classList.remove("on");
+  typeInto($("#pbig"), P.big, () => {
+    pStage = 1;
+    pTimers.push(setTimeout(() => { $("#psmall").classList.add("show"); pStage = 2; }, 1200));
+    pTimers.push(setTimeout(() => { $("#psign").classList.add("show"); pStage = 3; arrow.classList.add("on"); }, 3000));
+  });
+}
+function advancePromise() {
+  if (phase !== "promise") return;
+  if (pStage < 3) {
+    if (typer) typer.finish();
+    pTimers.forEach(clearTimeout); pTimers = [];
+    $("#psmall").classList.add("show"); $("#psign").classList.add("show");
+    pStage = 3; arrow.classList.add("on");
+    return;
+  }
+  showChoice();
+}
+function showChoice() {
+  phase = "choice"; setHud("choice");
+  $("#choiceText").textContent = CFG.choice.text;
+  const g = $("#choiceGrid"); g.innerHTML = "";
+  CFG.choice.buttons.forEach(([kind, label]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "menu-btn"; b.textContent = label;
+    b.addEventListener("click", () => choose(kind));
+    g.appendChild(b);
+  });
+  room.classList.add("choosing");
+}
+async function choose(kind) {
+  if (phase !== "choice") return;
+  phase = "transition";
+  await wipe(() => showEnding(kind));
+}
+
+/* ---------- endings ---------- */
+function showEnding(kind) {
+  const e = CFG.endings[kind]; if (!e) return;
+  phase = "end";
+  closeAllOv();
+  const end = $("#end");
+  document.body.dataset.theme = e.theme || "no";
+  end.dataset.kind = e.theme || "no";
+  FX.mode(e.fx || "ambient");
+  $("#fx").style.zIndex = "1";
+  Music.fadeTo(e.vol === undefined ? 0.3 : e.vol, 3000);
+  setScreen("end");
+  const banner = $("#eBanner");
+  banner.textContent = e.banner || ""; banner.dataset.style = e.bannerStyle || "soft";
+  fillPicture($("#ePh"), e.image, e.alt, e.fallback || e.theme || "no");
+  $("#eHand").textContent = e.hand || ""; $("#eSmall").textContent = e.small || "";
+  const c = $("#eContact");
+  const showC = !!e.contact && contactOK();
+  c.hidden = !showC; if (showC) { c.textContent = e.contact; c.href = CFG.CONTACT_URL; }
+  const gb = $("#eGoodbye"); gb.hidden = !e.goodbye; gb.textContent = e.goodbye || "";
+  const k = reduce ? 0.1 : 1;
+  const set = (el, s) => el.style.setProperty("--dl", (s * k) + "s");
+  let t = 1.4;
+  set($("#ePolwrap"), t); t += 1.8;
+  set($("#eHand"), t); t += 2;
+  set($("#eSmall"), t); t += 2;
+  if (showC) { set(c, t); t += 2; }
+  if (e.goodbye) { set(gb, t); t += 2; }
+  set($("#eAgain"), t + 1);
+  end.classList.remove("play"); void end.offsetWidth; end.classList.add("play");
+  end.scrollTop = 0;
+  $("#againBtn").blur();
+}
+async function restart() {
+  if (phase !== "end") return;
+  phase = "transition";
+  await wipe(() => {
+    document.body.dataset.theme = ""; FX.mode("ambient"); $("#fx").style.zIndex = "";
+    $("#end").classList.remove("play");
+    room.classList.remove("choosing", "warm", "glitching");
+    dlg.classList.remove("promise");
+    pTimers.forEach(clearTimeout); pTimers = [];
+    $("#psmall").classList.remove("show"); $("#psign").classList.remove("show");
+    queue = []; curDone = null;
+    Music.stop();
+    prepBoot();
+    setScreen("boot");
+    phase = "boot";
+  });
+}
+$("#againBtn").addEventListener("click", restart);
+$("#creditsBtn").addEventListener("click", () => {
+  const cr = CFG.credits || [];
+  $("#cr1").textContent = cr[0] || ""; $("#cr2").textContent = cr[1] || ""; $("#cr3").textContent = cr[2] || "";
+  const s = $("#crSecret"); s.hidden = stars.size < TOTAL_STAR; s.textContent = CFG.secret || "";
+  openOv("creditsOv");
+});
+$("#creditsClose").addEventListener("click", () => closeOv("creditsOv"));
+
+/* ---------- boot ---------- */
+function prepBoot() {
+  const has = save.intro;
+  $("#startBtn").firstElementChild.textContent = has ? "CONTINUE" : "PRESS START";
+  $("#newGameBtn").hidden = !has;
+}
+async function begin(fresh) {
+  if (phase !== "boot") return;
+  phase = "transition";
+  if (fresh) clearSave();
+  Music.start();
+  $("#startBtn").blur();
+  await wipe(() => {
+    setScreen("room");
+    setHints(!!save.hints);
+    refreshMarks();
+    if (save.intro && !fresh) enterHub(true); else startIntro();
+  });
+}
+$("#startBtn").addEventListener("click", () => begin(false));
+$("#newGameBtn").addEventListener("click", () => begin(true));
+
+/* ---------- HUD buttons, menu ---------- */
+function closeAllOv() { $$(".overlay.open").forEach(o => o.classList.remove("open")); }
+function refreshMenu() {
+  $("#mSpeed").textContent = "TEXT: " + save.speed.toUpperCase();
+  $("#mHints").textContent = "HINTS: " + (save.hints ? "ON" : "OFF");
+  $("#mSkip").disabled = !["intro", "hub", "outro"].includes(phase);
+  $("#mSkip").style.opacity = $("#mSkip").disabled ? ".4" : "";
+}
+function openMenu() { if (!["intro", "hub", "outro", "promise"].includes(phase)) return; refreshMenu(); openOv("menuOv"); }
+$("#menuBtn").addEventListener("click", openMenu);
+$("#mResume").addEventListener("click", () => closeOv("menuOv"));
+$("#mSpeed").addEventListener("click", () => {
+  const o = ["slow", "normal", "fast"]; save.speed = o[(o.indexOf(save.speed) + 1) % 3]; writeSave(); refreshMenu();
+});
+$("#mHints").addEventListener("click", () => { setHints(!save.hints); writeSave(); refreshMenu(); });
+$("#mSkip").addEventListener("click", () => {
+  closeOv("menuOv");
+  if (typer) typer.cancel();
+  queue = []; curDone = null;
+  if (phase === "intro") enterHub(false);
+  else if (phase === "hub") startOutro();
+  else if (phase === "outro") { room.classList.add("warm"); startPromise(); }
+});
+$("#mLeave").addEventListener("click", async () => {
+  closeOv("menuOv");
+  if (phase === "transition" || phase === "end") return;
+  phase = "transition";
+  if (typer) typer.cancel();
+  await wipe(() => showEnding("leave"));
+});
+$("#mapBtn").addEventListener("click", () => { if (phase === "hub") openMap(); });
+$("#mapClose").addEventListener("click", () => closeOv("mapOv"));
+$("#contBtn").addEventListener("click", () => { if (phase === "hub" && !anyOverlay()) startOutro(); });
+$("#miniClose").addEventListener("click", () => closeOv("miniOv"));
+$("#photoOv").addEventListener("click", () => closeOv("photoOv"));
 $("#mute").addEventListener("click", () => {
-  const m = Music.toggle();
-  $("#mute").setAttribute("aria-pressed", m ? "true" : "false");
+  const m = Music.toggle(); $("#mute").setAttribute("aria-pressed", String(m));
   $("#mute").setAttribute("aria-label", m ? "Unmute music" : "Mute music");
 });
-$("#yesBtn").addEventListener("click", () => choose("yes"));
-$("#noBtn").addEventListener("click", () => choose("no"));
 
-async function choose(which) {
-  if (state !== "choice") return;
-  state = "transition";
-  await wipe(() => showEnding(which));
-  state = "end";
-}
-function showEnding(which) {
-  preloadImages();
-  setScreen("end-" + which);
-  document.body.dataset.theme = which;
-  const sec = $("#end-" + which), ph = $(which === "yes" ? "#phYes" : "#phNo");
-  sec.scrollTop = 0; ph.innerHTML = FALLBACK[which];
-  imgs[which].then(im => { if (im) { ph.innerHTML = ""; ph.appendChild(im); } });
-  sec.classList.add("play");
-  $("#fx").style.zIndex = "1";   // hearts / rain fall behind the picture and the words
-  FX.mode(which === "yes" ? "hearts" : "rain");
-  if (which === "no") Music.fadeTo(VOL_NO, 3500);
-}
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    const open = $$(".overlay.open");
+    if (open.length) { open.forEach(o => o.classList.remove("open")); return; }
+    openMenu(); return;
+  }
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const tg = e.target;
+  if (tg && tg.closest && tg.closest("button, a, .hs")) return;
+  if (anyOverlay()) return;
+  e.preventDefault();
+  if (phase === "promise") advancePromise(); else advance();
+});
 
-const tell = $("#tellme");
-if (CONTACT_URL && !/example\.com/i.test(CONTACT_URL)) tell.href = CONTACT_URL; else tell.hidden = true;
+/* ---------- idle hint ---------- */
+document.addEventListener("pointerdown", () => { lastAct = Date.now(); });
+setInterval(() => {
+  if (phase !== "hub" || anyOverlay() || Date.now() - lastAct < 14000) return;
+  lastAct = Date.now();
+  wrap.classList.add("hint-flash");
+  setTimeout(() => wrap.classList.remove("hint-flash"), 3000);
+}, 1000);
 
-$("#againYes").addEventListener("click", restart);
-$("#againNo").addEventListener("click", restart);
-async function restart() {
-  if (state !== "end") return;
-  state = "transition";
-  await wipe(reset);
-  state = "boot";
-}
-function reset() {
-  $$(".end").forEach(e => e.classList.remove("play"));
-  document.body.dataset.theme = "";
-  room.classList.remove("warm", "choosing", "glitching");
-  cartEls.forEach(c => c.classList.remove("show", "opened", "locked"));
-  opened.clear(); step = 0; memoryShown = false; promiseBusy = false;
-  promiseTimers.forEach(clearTimeout);
-  if (typer) typer.cancel();
-  dialogue.classList.remove("promise");
-  dtext.textContent = ""; pbig.textContent = ""; psmall.classList.remove("show"); psign.classList.remove("show");
-  arrow.classList.remove("on"); cont.classList.remove("on");
-  $("#fx").style.zIndex = "";
-  FX.mode("ambient"); Music.stop();
-  const bc = $(".bootcart"); bc.style.animation = "none"; void bc.getBoundingClientRect(); bc.style.animation = "";
-  setScreen("boot");
-}
-
+/* ---------- go ---------- */
+loadSave();
+$$(".sc", stage)[0].classList.add("active");
+refreshMarks();
+prepBoot();
 FX.init();
-try { $("#startBtn").focus({ preventScroll: true }); } catch (e) {}
+window.__dara = { get phase() { return phase; }, found, stars, TOTAL_MEM, TOTAL_STAR };
 })();

@@ -1,63 +1,59 @@
 # DARA.EXE
 
-A small pastel retro visual-novel page. Plain HTML, CSS and JavaScript: no frameworks, no build step, no backend. Mobile-first, works on desktop too, and runs as-is on GitHub Pages.
+A small pastel retro game page. Plain HTML, CSS and JavaScript: no frameworks, no build step, no backend. Mobile-first, works on desktop too, and runs as-is on GitHub Pages.
 
 ## Files
 
 ```
-index.html     page structure and the drawn room (inline SVG)
-style.css      all styling, animations, CRT overlay
-script.js      story text, settings and game logic
+index.html     page structure
+style.css      all styling and animations
+config.js      ALL the words, memories, photo captions, endings, contact link, songs  (edit this one)
+scenes.js      the drawn places (inline SVG)
+script.js      game logic
 assets/
-  yes.png      picture for the YES ending
-  no.png       picture for the NO ending
-  song.mp3     background song (loops)
+  song.mp3       background song (loops)           optional
+  song2.mp3 ...  more songs (see config.js)        optional
+  yes.png  no.png  talk.png  later.png             ending pictures, optional
+  photos/1.jpg ... 6.jpg                           photo wall pictures, optional
 ```
 
-The three files in `assets/` are optional. If one is missing the page still works: a missing picture is replaced by a small drawn sticker, and a missing song just means no music.
+Every file in `assets/` is optional. A missing picture is replaced by a small drawing, and a missing song just means no music.
 
-## Edit the words and settings
+## Edit the words, memories and photos
 
-Everything you might want to change is at the top of `script.js`:
+Open `config.js`. Keep the quotes and commas as they are.
 
-- `CONTACT_URL` is the link behind the "tell me" button in the YES ending. Use a chat link or a `mailto:` address. While it is empty or still contains `example.com`, the button stays hidden.
-- `SONG_URL`, `YES_IMG`, `NO_IMG` are the file paths.
-- `VOL_MAIN` and `VOL_NO` are the song volumes (0 to 1).
-- `T` holds every line of dialogue, and `CARTS` holds the four memory cartridges (title, colour, icon, text).
-
-Keep the quotes and commas as they are when you edit the text.
+- `CONTACT_URL`: the link behind the "tell me" / "say hi" buttons (a chat link or `mailto:`). While it is empty or contains `example.com`, those buttons stay hidden.
+- `memories`: every memory (title, text, which place it lives in). The first four are the original ones; replace the rest with real moments. `text` may be one line or a list of lines.
+- `photos`: file names and captions for the six pictures on the attic wall.
+- `notes`: the small things you can tap that don't count toward CONTINUE.
+- `NEED_MEMORIES`: how many memories to open before CONTINUE appears.
+- `songs`: add more tracks; the record player in the first room switches between them.
+- `endings`: the text, mood and picture of each ending.
 
 ## Controls
 
-- Click, tap, Enter or Space advances the dialogue (the first press finishes the line, the next one continues).
-- Tap a cartridge on the shelf to open a memory. All four have to be opened to continue.
-- The speaker button in the corner mutes and unmutes the song on every screen.
-- "play again" at the bottom of either ending restarts from the boot screen.
+- Tap or click anything in a room. Tap the dialogue box (or press Enter / Space) to continue a line.
+- MAP jumps between the five places. The menu (top left) has text speed, hints, skip ahead and leave. Esc opens it.
+- Progress is saved in the browser, so coming back resumes where she left off.
 
 ## Preview on your computer
 
-Open `index.html` in a browser. For the most accurate preview (sound and fonts behave exactly like the live site), run a tiny local server from this folder:
-
-```
-python -m http.server 8080
-```
-
-Then open http://localhost:8080.
+Open `index.html`, or run `python -m http.server 8080` in this folder and open http://localhost:8080.
 
 ## Put it on GitHub Pages (free)
 
-1. Create a **public** repository. Pick a neutral name.
-2. Upload `index.html`, `style.css`, `script.js` and the `assets` folder (with your files inside) to the root of the repository.
-   - GitHub can't create an empty folder. To make `assets`, use **Add file → Create new file**, type `assets/readme.txt` as the name, commit, then upload your files into that folder.
-3. Open **Settings → Pages**. Under **Build and deployment** choose **Deploy from a branch**, branch **main**, folder **/ (root)**, and save.
-4. After a minute or two the address appears on that page. It looks like `https://YOUR_NAME.github.io/REPO_NAME/`.
-5. After you change a file, upload it again and commit. The site updates in about a minute. Hard-refresh with Ctrl+F5 if you still see the old version.
+1. Create a **public** repository with a neutral name.
+2. Upload `index.html`, `style.css`, `config.js`, `scenes.js`, `script.js` and the `assets` folder to the root.
+   - GitHub can't create an empty folder. Use **Add file → Create new file**, type `assets/readme.txt`, commit, then upload into it. Do the same with `assets/photos/readme.txt` for the pictures.
+3. **Settings → Pages**: Deploy from a branch, `main`, `/ (root)`, Save.
+4. After a minute or two the address appears: `https://YOUR_NAME.github.io/REPO_NAME/`.
+5. After changing a file, upload it again. Hard-refresh (Ctrl+F5) if you still see the old version.
 
 ## Notes
 
-- The page asks search engines not to list it, but a public repository is still reachable by anyone who has the link.
-- Music can only start after the first tap or click. That is a browser rule.
-- On iPhones the browser ignores volume changes from code, so the fade-out in the NO ending may not apply there.
-- Fonts (Press Start 2P, VT323, Patrick Hand, Homemade Apple) load from Google Fonts. Offline, the page falls back to system fonts.
-- The page respects the "reduce motion" setting: glitch, shake, particles and long fades are switched off.
+- A public repository is reachable by anyone with the link, so only use photos you are both comfortable with.
+- Music starts after the first tap (browser rule). iPhones ignore volume changes from code, so fades may not apply there.
+- Fonts load from Google Fonts; offline, the page falls back to system fonts.
+- The page respects "reduce motion".
 - Only use music and pictures you have the right to use.
