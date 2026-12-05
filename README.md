@@ -31,6 +31,13 @@ Open `config.js`. Keep the quotes and commas as they are.
 - `songs`: add more tracks; the record player in the first room switches between them.
 - `endings`: the text, mood and picture of each ending.
 
+## Cards, Star room, reply box
+
+- Every room has a small pinned **card**. Its text is `card_bedroom`, `card_spot`, `card_game`, `card_night`, `card_attic` in `config.js` under `memories`. Replace the placeholder text.
+- Finding all six hidden stars opens a secret **Star room** (on the map). It has a telescope, a **sticker book** (one sticker per memory she opens; tap one to read it again) and a **mailbox**.
+- The mailbox opens the **reply box**, and so do the YES and TALK FIRST endings. The NO, NOT YET and leave endings have none.
+- Without setup, the reply box lets her copy her message and open your `CONTACT_URL` chat. For messages to arrive in your email, make a free form on formspree.io and paste its address into `REPLY_ENDPOINT` in `config.js`.
+
 ## Controls
 
 - Tap or click anything in a room. Tap the dialogue box (or press Enter / Space) to continue a line.

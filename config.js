@@ -48,8 +48,11 @@ window.DARA_CONFIG = {
     spot:    { name: "Our spot",     enter: "Our spot. The grass, the tree, and a sunset that never waited for us." },
     game:    { name: "Game room",    enter: "The game room. Two controllers, one screen, and a TV that's still on." },
     night:   { name: "Late night",   enter: "The late-night room. It's quiet in here, and the clock doesn't move." },
-    attic:   { name: "Memory attic", enter: "The memory attic. Photos, boxes, and a chest that's waiting for something." }
+    attic:   { name: "Memory attic", enter: "The memory attic. Photos, boxes, and a chest that's waiting for something." },
+    star:    { name: "Star room",    enter: "The star room. A telescope, a mailbox, and a book with room for every memory." }
   },
+  starLocked: "A door with six little stars on it. Maybe it opens when you find them all.",
+  starOpened: "★ A new door opened. The Star room is on the map.",
 
   /* ---------- memories (these count toward CONTINUE) ----------
      The first four are your real ones. The others are PLACEHOLDERS in my words:
@@ -74,6 +77,17 @@ window.DARA_CONFIG = {
                          "Maybe this whole game is just the longest draft of all."] },
     stargaze:   { place: "night",   title: "The Window",   text: "At 3 a.m. the whole world went quiet, and your voice was the only thing I wanted to hear." },
 
+    /* A pinned card in every room. REPLACE these placeholder texts with your own memory for each place. */
+    card_bedroom: { place: "bedroom", title: "A Card", tag: "CARD", text: "A card pinned to the wall. There's one more thing I want to tell you about this room." },
+    card_spot:    { place: "spot",    title: "A Card", tag: "CARD", text: "A card tucked into the grass. There's one more thing I want to tell you about this place." },
+    card_game:    { place: "game",    title: "A Card", tag: "CARD", text: "A card stuck to the screen. There's one more thing I want to tell you about these games." },
+    card_night:   { place: "night",   title: "A Card", tag: "CARD", text: "A card on the glass. There's one more thing I want to tell you about these nights." },
+    card_attic:   { place: "attic",   title: "A Card", tag: "CARD", text: "A card pinned to the beam. There's one more thing I want to tell you about all of this." },
+
+    wish:       { place: "star",    title: "A Wish",
+                  text: ["I made a wish on every star in this game.",
+                         "They were all the same wish. I'll let you guess it."] },
+
     chest:      { place: "attic",   title: "The Last Cartridge",
                   text: ["One more thing I should have said sooner: thank you.",
                          "Thank you for the good parts. They were real, and they were yours."] }
@@ -97,7 +111,8 @@ window.DARA_CONFIG = {
     nightlamp: ["A tiny lamp. Just enough light to keep talking."],
     lights:    ["Fairy lights. They blink slowly, like they're listening."],
     boxes:     ["Boxes of things that were too good to throw away."],
-    lantern:   ["An old lantern. It still glows if you believe in it."]
+    lantern:   ["An old lantern. It still glows if you believe in it."],
+    moon:      ["The moon doesn't take sides. It just keeps the sky company.", "It's a good thing to look at when you can't sleep."]
   },
   windowLines: {
     day:    "Daylight. Everything looks easier in daylight.",
@@ -114,8 +129,30 @@ window.DARA_CONFIG = {
   ],
   chestLocked: "Locked. Maybe the memories I've shown you so far are the key. ({n}/{need})",
   starFound:   "★ A tiny star! ({n}/{total})",
-  starsAll:    "★ That's every star. Thank you for looking so closely.",
+  starsAll:    "★ That's every star. Thank you for looking so closely. A door opened somewhere.",
   hint:        "Tap things around the room. Some of them have something to say.",
+
+  /* ---------- sticker book (in the Star room): one sticker for every memory she opens ---------- */
+  stickerBook: { title: "STICKER BOOK", sub: "{n}/{total} stickers. Tap one to read it again.", empty: "Not found yet." },
+
+  /* ---------- the reply box (the Star room mailbox, and after the YES / TALK FIRST endings) ----------
+     REPLY_ENDPOINT is optional. With a free Formspree form (formspree.io) her message arrives in your email:
+     paste the form address here, like "https://formspree.io/f/abcdwxyz". Without it, the box offers to copy her
+     message and open your CONTACT_URL chat instead. */
+  REPLY_ENDPOINT: "",
+  replyBox: {
+    title: "WRITE ME SOMETHING",
+    hint: "Anything you like. Or nothing at all. You can close this and nothing happens.",
+    placeholder: "Dear Denno...",
+    send: "SEND",
+    copy: "COPY MESSAGE",
+    open: "OPEN CHAT",
+    close: "CLOSE",
+    sent: "Sent. Thank you for writing.",
+    failed: "That didn't go through. Your message is still here. You can copy it instead.",
+    copied: "Copied. You can paste it into our chat.",
+    empty: "Nothing written yet. That's okay."
+  },
 
   /* ---------- photo wall in the memory attic ----------
      Put your pictures in assets/photos/ with these names (or change them). If one is missing, a small drawing
@@ -140,14 +177,14 @@ window.DARA_CONFIG = {
       image: "assets/yes.png", alt: "A happy picture of the two of us", fallback: "yes",
       hand: "Thank you, Dara. I won't waste this.",
       small: "Tell me when you're ready, and we'll go slowly.",
-      contact: "tell me"
+      contact: "tell me", reply: true
     },
     talk: {
       banner: "NEW CHAT OPENED", bannerStyle: "soft", theme: "talk", fx: "ambient", vol: 0.5,
       image: "assets/talk.png", alt: "A picture of the two of us talking", fallback: "talk",
       hand: "Thank you for hearing me out, Dara.",
       small: "No promises and no pressure. Just a conversation, whenever you want one.",
-      contact: "say hi"
+      contact: "say hi", reply: true
     },
     later: {
       banner: "SAVE KEPT", bannerStyle: "soft", theme: "later", fx: "stars", vol: 0.35,

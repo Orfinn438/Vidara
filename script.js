@@ -333,16 +333,23 @@ function openPhoto(i) {
   openOv("photoOv");
 }
 
+const PLACE_COL = { bedroom: "#ffd1dc", spot: "#b8f0d8", game: "#d9c8ff", night: "#262a63", attic: "#e8c39e", star: "#3a2f78" };
 /* ---------- map ---------- */
 function openMap() {
   const list = $("#mapList"); list.innerHTML = "";
-  const colors = { bedroom: "#ffd1dc", spot: "#b8f0d8", game: "#d9c8ff", night: "#262a63", attic: "#e8c39e" };
   SC.order.forEach(id => {
+    if (id === "star" && stars.size < TOTAL_STAR) {
+      const l = document.createElement("button");
+      l.type = "button"; l.className = "map-btn locked";
+      l.innerHTML = `<span class="mi" style="background:${PLACE_COL.star}">?</span><span class="mn">???</span><span class="mc">${stars.size}/${TOTAL_STAR} ★</span>`;
+      l.addEventListener("click", () => { closeOv("mapOv"); say(CFG.starLocked, ""); });
+      list.appendChild(l); return;
+    }
     const ids = Object.keys(CFG.memories).filter(k => CFG.memories[k].place === id);
     const n = ids.filter(k => found.has(k)).length;
     const b = document.createElement("button");
     b.type = "button"; b.className = "map-btn" + (id === place ? " here" : "");
-    b.innerHTML = `<span class="mi" style="background:${colors[id]}"></span><span class="mn">${CFG.places[id].name}</span><span class="mc">${n}/${ids.length}</span>`;
+    b.innerHTML = `<span class="mi" style="background:${PLACE_COL[id]}"></span><span class="mn">${CFG.places[id].name}</span><span class="mc">${n}/${ids.length}</span>`;
     b.addEventListener("click", () => { closeOv("mapOv"); goPlace(id); });
     list.appendChild(b);
   });
@@ -353,6 +360,56 @@ function goPlace(id) {
   setPlace(id);
   say(CFG.places[id].enter, CFG.places[id].name.toUpperCase());
 }
+
+/* ---------- sticker book ---------- */
+function openBook() {
+  const B = CFG.stickerBook, keys = Object.keys(CFG.memories), grid = $("#bookGrid"); grid.innerHTML = "";
+  $("#bookTitle").textContent = B.title;
+  $("#bookSub").textContent = fmt(B.sub, { n: found.size, total: keys.length });
+  keys.forEach((k, i) => {
+    const m = CFG.memories[k], b = document.createElement("button"); b.type = "button";
+    if (found.has(k)) {
+      b.className = "stk on"; b.style.background = PLACE_COL[m.place] || "#ffd1dc"; b.setAttribute("aria-label", m.title);
+      b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#3a2447" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[i % ICONS.length]}</svg>`;
+      b.addEventListener("click", () => { closeOv("bookOv"); openMemory(k); });
+    } else { b.className = "stk"; b.textContent = "?"; b.setAttribute("aria-label", B.empty); b.disabled = true; }
+    grid.appendChild(b);
+  });
+  openOv("bookOv");
+}
+
+/* ---------- reply box ---------- */
+function openReply() {
+  const R = CFG.replyBox, st = $("#replyStatus");
+  $("#replyTitle").textContent = R.title; $("#replyHint").textContent = R.hint;
+  $("#replyText").placeholder = R.placeholder;
+  $("#replySend").textContent = R.send; $("#replyCopy").textContent = R.copy; $("#replyClose").textContent = R.close;
+  $("#replySend").hidden = !CFG.REPLY_ENDPOINT;
+  const o = $("#replyOpen"); o.hidden = !contactOK(); if (contactOK()) { o.href = CFG.CONTACT_URL; o.textContent = R.open; }
+  st.textContent = "";
+  openOv("replyOv");
+}
+async function sendReply() {
+  const R = CFG.replyBox, txt = $("#replyText").value.trim(), st = $("#replyStatus");
+  if (!txt) { st.textContent = R.empty; return; }
+  try {
+    const r = await fetch(CFG.REPLY_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ message: txt, from: "DARA.EXE" }) });
+    if (!r.ok) throw new Error("bad");
+    st.textContent = R.sent; $("#replyText").value = "";
+  } catch (e) { st.textContent = R.failed; }
+}
+async function copyReply() {
+  const R = CFG.replyBox, ta = $("#replyText"), st = $("#replyStatus");
+  if (!ta.value.trim()) { st.textContent = R.empty; return; }
+  try { await navigator.clipboard.writeText(ta.value); }
+  catch (e) { ta.select(); try { document.execCommand("copy"); } catch (e2) {} }
+  st.textContent = R.copied;
+}
+$("#replySend").addEventListener("click", sendReply);
+$("#replyCopy").addEventListener("click", copyReply);
+$("#replyClose").addEventListener("click", () => closeOv("replyOv"));
+$("#bookClose").addEventListener("click", () => closeOv("bookOv"));
+$("#replyBtn").addEventListener("click", openReply);
 
 /* ---------- hotspot actions ---------- */
 function useHotspot(el) {
@@ -368,7 +425,7 @@ function useHotspot(el) {
   }
   if (t === "star") {
     stars.add(ref); writeSave(); refreshMarks();
-    if (stars.size >= TOTAL_STAR) { toast(CFG.starsAll, 4200); }
+    if (stars.size >= TOTAL_STAR) { toast(CFG.starsAll, 4200); setTimeout(() => toast(CFG.starOpened, 4200), 4600); }
     else toast(fmt(CFG.starFound, { n: stars.size, total: TOTAL_STAR }));
     return;
   }
@@ -391,6 +448,8 @@ function useHotspot(el) {
   }
   if (t === "dara") return say(pick(CFG.daraLines), "");
   if (t === "tv") return openMini();
+  if (t === "mailbox") return openReply();
+  if (t === "stickers") return openBook();
   if (t === "photo") return openPhoto(+ref);
   if (t === "chest") {
     const others = [...found].filter(k => k !== "chest").length;
@@ -492,6 +551,7 @@ function showEnding(kind) {
   $("#eHand").textContent = e.hand || ""; $("#eSmall").textContent = e.small || "";
   const c = $("#eContact");
   const showC = !!e.contact && contactOK();
+  $("#replyBtn").hidden = !e.reply;
   c.hidden = !showC; if (showC) { c.textContent = e.contact; c.href = CFG.CONTACT_URL; }
   const gb = $("#eGoodbye"); gb.hidden = !e.goodbye; gb.textContent = e.goodbye || "";
   const k = reduce ? 0.1 : 1;
@@ -604,7 +664,7 @@ document.addEventListener("keydown", e => {
   }
   if (e.key !== "Enter" && e.key !== " ") return;
   const tg = e.target;
-  if (tg && tg.closest && tg.closest("button, a, .hs")) return;
+  if (tg && tg.closest && tg.closest("button, a, .hs, textarea")) return;
   if (anyOverlay()) return;
   e.preventDefault();
   if (phase === "promise") advancePromise(); else advance();

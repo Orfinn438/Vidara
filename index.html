@@ -117,6 +117,7 @@
     <p class="goodbye" id="eGoodbye"></p>
     <div class="endlinks again" id="eAgain">
       <button class="textlink" id="againBtn" type="button">play again</button>
+      <button class="textlink" id="replyBtn" type="button" hidden>write me something</button>
       <button class="textlink" id="creditsBtn" type="button">credits</button>
     </div>
   </section>
@@ -149,6 +150,30 @@
       <p class="minisub" id="miniSub">Find the pairs. No timer, no rush.</p>
       <div id="miniGrid"></div>
       <button class="menu-btn slim" id="miniClose" type="button">CLOSE</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="bookOv" role="dialog" aria-label="Sticker book">
+    <div class="menubox wide">
+      <h2 id="bookTitle">STICKER BOOK</h2>
+      <p class="minisub" id="bookSub"></p>
+      <div id="bookGrid"></div>
+      <button class="menu-btn slim" id="bookClose" type="button">CLOSE</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="replyOv" role="dialog" aria-label="Write a message">
+    <div class="menubox wide">
+      <h2 id="replyTitle"></h2>
+      <p class="minisub" id="replyHint"></p>
+      <textarea id="replyText" rows="6" maxlength="1500"></textarea>
+      <p class="replystatus" id="replyStatus" role="status"></p>
+      <div class="replybtns">
+        <button class="menu-btn" id="replySend" type="button"></button>
+        <button class="menu-btn" id="replyCopy" type="button"></button>
+        <a class="menu-btn" id="replyOpen" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
+      <button class="menu-btn slim" id="replyClose" type="button"></button>
     </div>
   </div>
 

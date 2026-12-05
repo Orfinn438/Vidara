@@ -53,6 +53,15 @@ const DARA = `<g transform="translate(200 0)">
     <path d="M-5 271Q0 276.5 5 271" fill="none" stroke="${P}" stroke-width="2" stroke-linecap="round"/>
     <g transform="rotate(-22 27 234)"><rect x="17" y="231" width="20" height="7" rx="3.5" fill="#ff6b81" ${st(1.8)}/><circle cx="33" cy="234.5" r="2.4" fill="#ffd86b" ${st(1.2)}/></g>
   </g></g>`;
+
+/* a small memory card pinned to the wall (text lives in config.js: card_<place>) */
+function card(place, x, y) {
+  return hs("card-" + place, "mem", "card_" + place, "A pinned card", [x - 20, y - 4, 40, 54],
+    `<g transform="translate(${x} ${y}) rotate(-4)"><circle cx="0" cy="2" r="3.2" fill="#ff6b81" ${st(1.6)}/>` +
+    `<rect x="-17" y="6" width="34" height="42" rx="3" fill="#fff8ee" ${st(2)}/>` +
+    `<path d="M-10 18h20M-10 25h20M-10 32h12" stroke="${P}" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>` +
+    `<path d="M9 44l-5-5c-2-2 0-5 3-4c1 .3 2 1 2 2c1-1 1-1.700 2-2c3-1 5 2 3 4z" fill="#ff6b81" ${st(1.2)}/></g>`);
+}
 const daraHS = () => hs("dara", "dara", "dara", "Dara", [150, 206, 100, 232]);
 
 /* ---------- bed (shared by bedroom and night room) ---------- */
@@ -136,6 +145,7 @@ function bedroom() {
   ${hs("picture", "note", "picture", "Picture", [268, 14, 60, 38])}
   ${hs("drawer", "note", "drawer", "Drawer", [312, 292, 72, 54])}
   ${star("star-bed", "s_bed", 218, 22)}
+  ${card("bedroom", 312, 160)}
   ${daraHS()}`;
 }
 
@@ -173,6 +183,7 @@ function spot() {
   ${hs("flowers", "note", "flowers", "Flowers", [338, 372, 48, 52])}
   ${hs("birds", "note", "birds", "Birds", [132, 66, 90, 44])}
   ${star("star-spot", "s_spot", 300, 24)}
+  ${card("spot", 340, 100)}
   ${daraHS()}`;
 }
 
@@ -215,6 +226,7 @@ function game() {
   ${hs("ctrl1", "mem", "controllers", "Controller", [84, 440, 58, 38])}
   ${hs("ctrl2", "mem", "controllers", "Controller", [258, 440, 58, 38])}
   ${star("star-game", "s_game", 58, 124)}
+  ${card("game", 52, 196)}
   ${daraHS()}`;
 }
 
@@ -255,6 +267,7 @@ function night() {
   ${hs("phone", "mem", "drafts", "Phone", [296, 256, 74, 52])}
   ${hs("nlamp", "note", "nightlamp", "Desk lamp", [356, 250, 32, 52])}
   ${star("star-night", "s_night", 270, 170)}
+  ${card("night", 340, 112)}
   ${daraHS()}`;
 }
 
@@ -300,9 +313,42 @@ function attic(cfg) {
   ${hs("lantern", "note", "lantern", "Lantern", [234, 18, 36, 42])}
   ${star("star-att1", "s_att1", 160, 30)}
   ${star("star-att2", "s_att2", 340, 286)}
+  ${card("attic", 56, 248)}
   ${daraHS()}`;
 }
 
-const R = { bedroom, spot, game, night, attic };
-return { order: ["bedroom", "spot", "game", "night", "attic"], render: (id, cfg) => R[id](cfg) };
+
+/* ---------- 6. secret star room (opens when all six stars are found) ---------- */
+function starroom() {
+  const sk = [...Array(34)].map((_, i) => { const x = (i * 97) % 400, y = -30 + (i * 53) % 330; return `<circle class="tw" style="animation-delay:${(i % 7) * .35}s" cx="${x}" cy="${y}" r="${i % 3 ? 1.4 : 2.2}" fill="#fff3c4"/>`; }).join("");
+  return `
+  <defs>
+    <linearGradient id="sr-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14183f"/><stop offset=".6" stop-color="#3a2f78"/><stop offset="1" stop-color="#7a5fb8"/></linearGradient>
+    <radialGradient id="sr-moon"><stop offset="0" stop-color="#fff3c4" stop-opacity=".8"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="-800" y="-800" width="2000" height="1250" fill="url(#sr-sky)"/>
+  ${sk}
+  <circle cx="300" cy="86" r="80" fill="url(#sr-moon)"/>
+  <circle cx="300" cy="86" r="38" fill="#fff3c4" ${st()}/><circle cx="314" cy="76" r="33" fill="#3a2f78"/>
+  <path d="M-800 360C-600 330-500 372-300 350S50 332 200 352S520 330 800 360V900H-800Z" fill="#e9dcff" ${st()}/>
+  <path d="M-800 410C-500 390-300 428 0 404S420 392 800 414V900H-800Z" fill="#cdbfee" ${st()}/>
+  ${floor(452, "#b9a6e6", [])}
+  <g transform="translate(70 0)"><path d="M0 368L-26 440M0 368L26 440M0 368V440" stroke="${P}" stroke-width="5" stroke-linecap="round"/>
+    <g transform="rotate(-32 0 368)"><rect x="-12" y="300" width="24" height="76" rx="8" fill="#ff9db0" ${st()}/><rect x="-16" y="292" width="32" height="14" rx="5" fill="#ffd86b" ${st()}/><rect x="-9" y="372" width="18" height="12" rx="3" fill="#d9c8ff" ${st(2)}/></g></g>
+  <g transform="translate(332 0)"><rect x="-4" y="296" width="8" height="80" fill="#b78f6e" ${st(2)}/>
+    <rect x="-34" y="252" width="68" height="50" rx="22" fill="#ff9db0" ${st()}/><rect x="-34" y="276" width="68" height="26" fill="#ff9db0" ${st()}/>
+    <rect x="-18" y="268" width="36" height="6" rx="3" fill="${P}"/><path d="M26 252V232h14v10h-14" fill="#ffd86b" ${st(2)}/></g>
+  <g transform="translate(330 0)"><rect x="-30" y="408" width="60" height="30" rx="6" fill="#b78f6e" ${st()}/>
+    <rect x="-24" y="372" width="48" height="40" rx="5" fill="#ffd86b" ${st()}/><path d="M0 372V412" stroke="${P}" stroke-width="2"/>
+    <path d="M-12 388h-6M12 388h6M-12 396h-6M12 396h6" stroke="${P}" stroke-width="2"/></g>
+  ${DARA}
+  ${hs("telescope", "mem", "wish", "Telescope", [34, 288, 74, 156])}
+  ${hs("moon", "note", "moon", "The moon", [258, 44, 84, 84])}
+  ${hs("mailbox", "mailbox", "mailbox", "Mailbox", [292, 226, 82, 120])}
+  ${hs("book", "stickers", "book", "Sticker book", [296, 368, 70, 74])}
+  ${daraHS()}`;
+}
+
+const R = { bedroom, spot, game, night, attic, starroom };
+return { order: ["bedroom", "spot", "game", "night", "attic", "star"], render: (id, cfg) => (R[id] || R.starroom)(cfg) };
 })();

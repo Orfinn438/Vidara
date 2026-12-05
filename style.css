@@ -294,3 +294,17 @@ body[data-theme=yes] #bg-yes,body[data-theme=talk] #bg-talk,body[data-theme=late
 /* an inactive screen must never catch clicks (children with visibility:visible would otherwise show through) */
 .screen:not(.active){pointer-events:none}
 .screen:not(.active) *{visibility:hidden!important;pointer-events:none!important}
+
+/* ---------- star room, sticker book, reply box ---------- */
+.stagewrap[data-place=star]{background:#3a2f78}
+.map-btn.locked{opacity:.75}
+.map-btn.locked .mi{color:#fff8ee;font-family:var(--px);font-size:12px}
+#bookGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:6px}
+.stk{aspect-ratio:1;display:grid;place-items:center;border:2px dashed rgba(58,36,71,.35);border-radius:10px;font-family:var(--px);font-size:11px;color:rgba(58,36,71,.35);background:rgba(58,36,71,.05)}
+.stk.on{border:2px solid var(--plum);box-shadow:3px 3px 0 var(--plum);transition:transform .1s}
+.stk.on:hover,.stk.on:focus-visible{transform:translateY(-2px) rotate(-3deg)}
+.stk svg{width:68%;height:68%}
+#replyText{display:block;width:100%;min-height:130px;resize:vertical;margin-bottom:8px;padding:12px;font-family:var(--hand);font-size:19px;line-height:1.35;color:var(--plum);background:#fff;border:var(--line) solid var(--plum);border-radius:12px;-webkit-user-select:text;user-select:text}
+.replystatus{min-height:26px;font-family:var(--vt)!important;font-size:21px!important;margin-bottom:8px!important}
+.replybtns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.replybtns .menu-btn{flex:1 1 40%;padding:13px 6px;font-size:11px}
