@@ -560,6 +560,13 @@ function useHotspot(el) {
   if (t === "thennow") return openTN();
   if (t === "catch") return openCatch();
   if (t === "placephoto") return openPlacePhoto();
+  if (t === "filmposter") {
+    const i = +ref, f = (CFG.filmPosters || [])[i]; if (!f) return;
+    el.classList.add("done");
+    fillPicture($("#lbPh"), f.src, f.caption, "photo");
+    $("#lbCap").textContent = f.caption || "";
+    return openOv("photoOv");
+  }
   if (t === "stickers") return openBook();
   if (t === "photo") return openPhoto(+ref);
   if (t === "chest") {

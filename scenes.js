@@ -62,6 +62,18 @@ function card(place, x, y) {
     `<path d="M-10 18h20M-10 25h20M-10 32h12" stroke="${P}" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>` +
     `<path d="M9 44l-5-5c-2-2 0-5 3-4c1 .3 2 1 2 2c1-1 1-1.700 2-2c3-1 5 2 3 4z" fill="#ff6b81" ${st(1.2)}/></g>`);
 }
+
+/* a framed film poster (picture from config.filmPosters[i], drawn film icon if the picture is missing) */
+function filmPoster(i, cx, cy, cfg) {
+  const f = (cfg.filmPosters || [])[i] || {}, w = 44, h = 62;
+  return hs("film" + i, "filmposter", String(i), "Her favorite film", [cx - w / 2 - 4, cy - h / 2 - 4, w + 8, h + 8],
+    `<g transform="translate(${cx} ${cy})"><rect x="${-w/2-4}" y="${-h/2-4}" width="${w+8}" height="${h+8}" rx="3" fill="#3a2447" ${st(2)}/>` +
+    `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="#26495a"/>` +
+    `<circle cx="0" cy="-8" r="13" fill="none" stroke="#fff8ee" stroke-width="2.4"/><circle cx="0" cy="-8" r="3" fill="#fff8ee"/><path d="M-9 -14h0M9 -14h0M-9 -2h0M9 -2h0M0 -21h0M0 5h0" stroke="#fff8ee" stroke-width="4" stroke-linecap="round"/>` +
+    `<path d="M-14 22h28M-10 28h20" stroke="#fff8ee" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>` +
+    (f.src ? `<image href="${f.src}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>` : "") +
+    `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="none" stroke="#fff8ee" stroke-opacity=".5" stroke-width="1"/></g>`);
+}
 const daraHS = () => hs("dara", "dara", "dara", "Dara", [150, 206, 100, 232]);
 
 /* ---------- bed (shared by bedroom and night room) ---------- */
@@ -76,7 +88,7 @@ const bed = (blanket) => `
   <path d="M-24 312H132" stroke="${P}" stroke-opacity=".3" stroke-width="2" stroke-dasharray="6 5"/>`;
 
 /* ---------- 1. bedroom ---------- */
-function bedroom() {
+function bedroom(cfg) {
   const carts = [["chase", "#b8f0d8", "heart"], ["spot", "#b8e6ff", "leaf"], ["p2", "#ffd86b", "p2"], ["nights", "#d9c8ff", "moon"]];
   const icon = {
     heart: `<path d="M22 32 L14 24 C10 20 13 14 18 15 C20 15.5 21.5 17 22 18 C22.5 17 24 15.5 26 15 C31 14 34 20 30 24 Z" fill="#ff6b81" ${st(1.6)}/>`,
@@ -145,6 +157,7 @@ function bedroom() {
   ${hs("picture", "note", "picture", "Picture", [268, 14, 60, 38])}
   ${hs("drawer", "note", "drawer", "Drawer", [312, 292, 72, 54])}
   ${star("star-bed", "s_bed", 218, 22)}
+  ${filmPoster(0, 314, 184, cfg)}
   ${hs("snack", "note", "snack", "Snack pack", [234, 412, 50, 60],
      `<g transform="translate(258 418) rotate(-8)"><path d="M-9 8V-2M-3 8V-6M3 8V-3M9 8V-5" stroke="#e0a877" stroke-width="3" stroke-linecap="round"/><path d="M-13 6H13L11 46H-11Z" fill="#ffd86b" ${st(2)}/><path d="M-13 6l3-4l3 4l3-4l3 4l3-4l3 4l3-4l3 4" fill="#ffd86b" ${st(2)}/><rect x="-9" y="20" width="18" height="12" rx="3" fill="#ff6b81" ${st(1.6)}/></g>`)}
   ${daraHS()}`;
@@ -189,7 +202,7 @@ function spot() {
 }
 
 /* ---------- 3. game room ---------- */
-function game() {
+function game(cfg) {
   const pad = (x, y, c) => `<g transform="translate(${x} ${y})"><rect width="48" height="28" rx="11" fill="${c}" ${st()}/><path d="M11 14h11M16.5 8.5v11" stroke="${P}" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="10" r="3.2" fill="${P}"/><circle cx="39.5" cy="17" r="3.2" fill="${P}"/></g>`;
   return `
   <defs>
@@ -227,6 +240,7 @@ function game() {
   ${hs("ctrl1", "mem", "controllers", "Controller", [84, 440, 58, 38])}
   ${hs("ctrl2", "mem", "controllers", "Controller", [258, 440, 58, 38])}
   ${star("star-game", "s_game", 58, 124)}
+  ${filmPoster(1, 296, 232, cfg)}
   ${card("game", 52, 196)}
   ${hs("mlbb", "note", "mlbb", "Her phone", [12, 276, 80, 82],
      `<g transform="translate(14 292)"><rect x="0" y="34" width="76" height="8" rx="3" fill="#e0a877" ${st(2)}/><rect x="8" y="42" width="6" height="16" fill="#b78f6e"/><rect x="62" y="42" width="6" height="16" fill="#b78f6e"/>` +

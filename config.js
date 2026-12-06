@@ -5,9 +5,9 @@ window.DARA_CONFIG = {
 
   /* The "tell me" / "say hi" buttons in the endings open this link (a chat, "mailto:you@example.org", ...).
      While it is empty or still contains "example.com", those buttons stay hidden. */
-  CONTACT_URL: "https://example.com",
+  CONTACT_URL: "https://t.me/Orfinn0",
 
-  NEED_MEMORIES: 7,          // memories she has to open before CONTINUE appears (she can also use "skip ahead" in the menu)
+  NEED_MEMORIES: 12,          // memories she has to open before CONTINUE appears (she can also use "skip ahead" in the menu)
   VOL_MAIN: 0.5,             // song volume after START
 
   /* Songs (three of them). "main" plays in the rooms, "star" in the secret Star room, "outro" after she presses CONTINUE
@@ -175,6 +175,13 @@ window.DARA_CONFIG = {
         now:  "I still love you despite my mistakes, and I still hope that maybe our paths will cross again." }
     ]
   },
+
+  /* ---------- her favorite film: two framed posters (bedroom and game room). Put the pictures in assets/ (portrait works best).
+     Tap one to enlarge it with the caption. Missing pictures show a drawn film-reel frame. ---------- */
+  filmPosters: [
+    { src: "assets/film1.jpg", caption: "Her favorite film." },
+    { src: "assets/film2.jpg", caption: "Another one she loves." }
+  ],
 
   /* ---------- the hearts mini-game (arcade in the Game room) ---------- */
   catchGame: { title: "CATCH THE HEARTS", sub: "Tap the hearts as they fall. No timer, no rush.", count: "{n}/{total} caught", won: "You caught them all!" },
