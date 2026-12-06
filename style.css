@@ -384,3 +384,7 @@ body[data-theme=yes] #bg-yes,body[data-theme=talk] #bg-talk,body[data-theme=late
 .posttabs button{width:48px;height:36px;font-family:var(--px);font-size:11px;border:2.5px solid var(--plum);border-radius:8px;box-shadow:3px 3px 0 var(--plum)}
 .posttabs button.on{outline:3px solid var(--coral);outline-offset:2px}
 #postText{display:block;width:100%;min-height:120px;resize:vertical;margin-bottom:8px;padding:12px;font-family:var(--script);font-size:15px;line-height:1.9;color:var(--plum);border:var(--line) solid var(--plum);border-radius:8px;-webkit-user-select:text;user-select:text}
+
+/* ---------- balcony smoke ---------- */
+.smk{opacity:0;transform-box:fill-box;transform-origin:center;animation:smoke 4.4s ease-out infinite}
+@keyframes smoke{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:.6}100%{opacity:0;transform:translate(var(--dx,8px),-78px) scale(2.8)}}

@@ -47,7 +47,7 @@ window.DARA_CONFIG = {
 
   /* A real photo of the place you met. It goes on the shop sign in "Where we met" (tap it to enlarge). */
   placePhoto: { src: "assets/place.jpg", caption: "Where it all started." },
-  /* Optional picture for the anime poster in the Late night room (leave empty to keep the drawn poster). */
+  /* Optional picture for the anime poster in Dara's room (leave empty to keep the drawn poster). */
   posterImage: "",
 
   /* ---------- the places ---------- */
@@ -55,7 +55,7 @@ window.DARA_CONFIG = {
     bedroom: { name: "Living room",  enter: "The living room. The shelf has four cartridges, and a few other things want your attention." },
     spot:    { name: "Our spot",     enter: "Our spot. The grass, the tree, and a sunset that never waited for us." },
     game:    { name: "Game room",    enter: "The game room. Two controllers, one screen, and a TV that's still on." },
-    night:   { name: "Late night",   enter: "The late-night room. It's quiet in here, and the clock doesn't move." },
+    night:   { name: "Balcony",      enter: "The balcony. Cool air, the whole city lit up, and nowhere else to be." },
     attic:   { name: "Memory attic", enter: "The memory attic. Photos, boxes, and a chest that's waiting for something." },
     meet:    { name: "Where we met", enter: "The place where it started. A bench, a street lamp, and a few things I couldn't leave out." },
     her:     { name: "Dara's room",  enter: "Dara's room. Black walls, red light, a ceiling full of soft toys. Everything in here is a little bit her." },
@@ -85,7 +85,7 @@ window.DARA_CONFIG = {
                   text: ["I wrote you messages I never sent.",
                          "'I'm sorry' was the shortest one. It took me the longest.",
                          "Maybe this whole game is just the longest draft of all."] },
-    stargaze:   { place: "night",   title: "The Window",   text: "At 3 a.m. the whole world went quiet, and your voice was the only thing I wanted to hear." },
+    stargaze:   { place: "night",   title: "The Sky",   text: "At 3 a.m. the whole world went quiet, and your voice was the only thing I wanted to hear." },
 
     /* The cards: each opens as a real card on the screen (card: true). Edit the text freely. */
     card_job:     { place: "meet",    card: true, title: "Your Job",
@@ -158,6 +158,8 @@ window.DARA_CONFIG = {
     spotcola:    ["A can of Cola Zero. Somehow it was always the one we both reached for."],
     spotcigs:    ["A pack of Sobranie. A habit I'm not proud of, but it's part of those evenings."],
     spotcrackers:["Crackers. Always open, never finished, always somewhere between us."],
+    balconycouple:["Two people on a balcony, hands together, with the city lit up behind them.", "We never needed many words out here."],
+    balconychair: ["Nobody ever sat in the chair. We always stood."],
     moon:      ["The moon doesn't take sides. It just keeps the sky company.", "It's a good thing to look at when you can't sleep."]
   },
   windowLines: {
