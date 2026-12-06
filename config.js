@@ -10,7 +10,7 @@ window.DARA_CONFIG = {
   NEED_MEMORIES: 12,          // memories she has to open before CONTINUE appears (she can also use "skip ahead" in the menu)
   VOL_MAIN: 0.5,             // song volume after START
 
-  /* Songs (three of them). "main" plays in the rooms, "star" in the secret Star room, "her" in Her room (the song she likes), "outro" after she presses CONTINUE
+  /* Songs (three of them). "main" plays in the rooms, "star" in the secret Star room, "her" in Dara's room (the song she likes), "outro" after she presses CONTINUE
      and through the endings. If star or outro is missing, the main song just keeps playing. */
   songs: {
     main:  "assets/song.mp3",
@@ -58,7 +58,7 @@ window.DARA_CONFIG = {
     night:   { name: "Late night",   enter: "The late-night room. It's quiet in here, and the clock doesn't move." },
     attic:   { name: "Memory attic", enter: "The memory attic. Photos, boxes, and a chest that's waiting for something." },
     meet:    { name: "Where we met", enter: "The place where it started. A bench, a street lamp, and a few things I couldn't leave out." },
-    her:     { name: "Her room",     enter: "Her room. Black walls, red light, a ceiling full of soft toys. Everything in here is a little bit her." },
+    her:     { name: "Dara's room",  enter: "Dara's room. Black walls, red light, a ceiling full of soft toys. Everything in here is a little bit her." },
     star:    { name: "Star room",    enter: "The star room. A telescope, a mailbox, and a book with room for every memory." }
   },
   starLocked: "A door with six little stars on it. Maybe it opens when you find them all.",
@@ -102,7 +102,7 @@ window.DARA_CONFIG = {
                     text: "You don't need a high score for me. You just need to be next to me while I play." },
     card_date:    { place: "game",    card: true, title: "Under the TV",
                     text: "June 26, 2026." },
-    herroom:      { place: "her",     title: "Her Room",
+    herroom:      { place: "her",     title: "Dara's Room",
                     text: ["Black walls, red light, and a ceiling full of soft toys.",
                            "It's the coziest place I know, because it's the most you."] },
     card_star1:   { place: "star",    card: true, title: "Fireworks", fx: "fireworks",
@@ -204,21 +204,21 @@ window.DARA_CONFIG = {
     "One more tap and she'll start a dance party."
   ],
 
-  /* ---------- the projector in Her room: each tap shows the next line (replace with real lines from her favorite film) ---------- */
+  /* ---------- the projector in Dara's room: each tap shows the next line (replace with real lines from her favorite film) ---------- */
   projectorLines: [
     "The projector hums. Somewhere, a film she loves is starting.",
     "Movie night: blankets, snacks, and a film she has seen twenty times.",
     "She knows every line. I don't mind hearing them again."
   ],
 
-  /* ---------- outfit: pick Dara's sweater and ribbon (the mirror in Her room, or the menu) ---------- */
+  /* ---------- outfit: pick Dara's sweater and ribbon (the mirror in Dara's room, or the menu) ---------- */
   outfit: {
     title: "OUTFIT", sub: "Pick Dara's sweater and ribbon.", sweater: "SWEATER", ribbon: "RIBBON", done: "DONE",
     sweaters: ["#d9c8ff", "#2a2a35", "#c0364b", "#b8f0d8", "#ffd1dc", "#ffd86b"],
     ribbons:  ["#ff6b81", "#14141c", "#6f93c4", "#ffd86b", "#ffffff", "#b8f0d8"]
   },
 
-  /* ---------- postcard shelf in Her room: she can write on them. Text is kept only in her own browser. ---------- */
+  /* ---------- postcard shelf in Dara's room: she can write on them. Text is kept only in her own browser. ---------- */
   postcards: {
     title: "POSTCARDS",
     hint: "Write anything on a card. It stays on this device only, and nobody else can see it.",

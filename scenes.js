@@ -447,8 +447,8 @@ function herroom(cfg) {
      (cfg.posterImage ? `<image href="${cfg.posterImage}" x="-40" y="-68" width="80" height="136" preserveAspectRatio="xMidYMid slice"/>` : "") + `</g>`)}
   ${hs("mirror", "outfit", "mirror", "Mirror", [106, 66, 40, 128],
      `<g transform="translate(126 130)"><ellipse rx="19" ry="62" fill="#3a2a40" ${st(2.5)}/><ellipse rx="14" ry="56" fill="#cfe1f0"/><path d="M-8 -30Q-3 -40 6 -42M-6 -18Q-2 -24 4 -26" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/></g>`)}
-  ${hs("herroom", "mem", "herroom", "A wooden sign", [160, 120, 80, 42],
-     `<g transform="translate(200 142)"><path d="M-14-18V-6M14-18V-6" stroke="#7a6684" stroke-width="2"/><rect x="-36" y="-8" width="72" height="26" rx="4" fill="#4a1f2c" ${st(2)}/><text x="0" y="9" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="7" fill="#ffd1dc">HER ROOM</text></g>`)}
+  ${hs("herroom", "mem", "herroom", "A wooden sign", [158, 120, 84, 42],
+     `<g transform="translate(200 142)"><path d="M-14-18V-6M14-18V-6" stroke="#7a6684" stroke-width="2"/><rect x="-40" y="-8" width="80" height="26" rx="4" fill="#4a1f2c" ${st(2)}/><text x="0" y="9" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="6" fill="#ffd1dc">DARA'S ROOM</text></g>`)}
   <rect x="270" y="150" width="124" height="7" rx="3" fill="#4a1f2c" ${st(2)}/>
   ${card(284, 128, "#ffd1dc", 0)}${card(322, 128, "#fff3b0", 1)}${card(358, 128, "#b8e6ff", 2)}
   <polygon class="beam" points="342,378 292,262 394,262" fill="url(#hr-beam)"/>
