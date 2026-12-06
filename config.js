@@ -52,7 +52,7 @@ window.DARA_CONFIG = {
 
   /* ---------- the places ---------- */
   places: {
-    bedroom: { name: "My room",      enter: "My room. The shelf has four cartridges, and a few other things want your attention." },
+    bedroom: { name: "Living room",  enter: "The living room. The shelf has four cartridges, and a few other things want your attention." },
     spot:    { name: "Our spot",     enter: "Our spot. The grass, the tree, and a sunset that never waited for us." },
     game:    { name: "Game room",    enter: "The game room. Two controllers, one screen, and a TV that's still on." },
     night:   { name: "Late night",   enter: "The late-night room. It's quiet in here, and the clock doesn't move." },
