@@ -268,8 +268,20 @@ function closeOv(id) { $("#" + id).classList.remove("open"); }
 const anyOverlay = () => $$(".overlay.open").length > 0;
 
 /* ---------- memories ---------- */
+function openCard(ref) {
+  const m = CFG.memories[ref], was = found.has(ref), before = found.size;
+  const idx = Object.keys(CFG.memories).filter(k => CFG.memories[k].card);
+  found.add(ref); writeSave(); refreshMarks();
+  $("#cardTag").textContent = m.title + "  ·  " + (idx.indexOf(ref) + 1) + "/" + idx.length;
+  $("#cardText").textContent = Array.isArray(m.text) ? m.text.join(" ") : m.text;
+  $("#cardSign").textContent = CFG.cardSign || ""; $("#cardTap").textContent = CFG.cardClose || "";
+  const p = $(".cardpaper"); p.style.animation = "none"; void p.offsetWidth; p.style.animation = "";
+  openOv("cardOv");
+  if (!was && before < CFG.NEED_MEMORIES && found.size >= CFG.NEED_MEMORIES) setTimeout(() => toast(CFG.unlockToast), 900);
+}
 function openMemory(ref) {
   const m = CFG.memories[ref]; if (!m) return;
+  if (m.card) return openCard(ref);
   const arr = Array.isArray(m.text) ? m.text : [m.text];
   const label = (m.tag || "MEMORY") + " — " + m.title;
   const wasFound = found.has(ref), before = found.size;
@@ -650,6 +662,7 @@ $("#mapClose").addEventListener("click", () => closeOv("mapOv"));
 $("#contBtn").addEventListener("click", () => { if (phase === "hub" && !anyOverlay()) startOutro(); });
 $("#miniClose").addEventListener("click", () => closeOv("miniOv"));
 $("#photoOv").addEventListener("click", () => closeOv("photoOv"));
+$("#cardOv").addEventListener("click", () => closeOv("cardOv"));
 $("#mute").addEventListener("click", () => {
   const m = Music.toggle(); $("#mute").setAttribute("aria-pressed", String(m));
   $("#mute").setAttribute("aria-label", m ? "Unmute music" : "Mute music");

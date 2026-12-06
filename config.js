@@ -77,12 +77,21 @@ window.DARA_CONFIG = {
                          "Maybe this whole game is just the longest draft of all."] },
     stargaze:   { place: "night",   title: "The Window",   text: "At 3 a.m. the whole world went quiet, and your voice was the only thing I wanted to hear." },
 
-    /* A pinned card in every room. REPLACE these placeholder texts with your own memory for each place. */
-    card_bedroom: { place: "bedroom", title: "A Card", tag: "CARD", text: "A card pinned to the wall. There's one more thing I want to tell you about this room." },
-    card_spot:    { place: "spot",    title: "A Card", tag: "CARD", text: "A card tucked into the grass. There's one more thing I want to tell you about this place." },
-    card_game:    { place: "game",    title: "A Card", tag: "CARD", text: "A card stuck to the screen. There's one more thing I want to tell you about these games." },
-    card_night:   { place: "night",   title: "A Card", tag: "CARD", text: "A card on the glass. There's one more thing I want to tell you about these nights." },
-    card_attic:   { place: "attic",   title: "A Card", tag: "CARD", text: "A card pinned to the beam. There's one more thing I want to tell you about all of this." },
+    /* The cards: each opens as a real card on the screen (card: true). Edit the text freely. */
+    card_bedroom: { place: "bedroom", card: true, title: "Your Job",
+                    text: "I remember how I came to your job every single day, trying my luck to see if I'd see you today." },
+    card_spot:    { place: "spot",    card: true, title: "Our First Place",
+                    text: "I remember the place where we first met. It's still my favorite." },
+    card_game:    { place: "game",    card: true, title: "June",
+                    text: "I wish I had been different in June. Maybe then everything would be alright." },
+    card_night:   { place: "night",   card: true, title: "What I Realized",
+                    text: "I realized something in June: when you feel that a person is really trying, you give them a reward, even if you don't love or like them." },
+    card_attic:   { place: "attic",   card: true, title: "The Kiss",
+                    text: "I remember your first kiss. Even though it ended badly, that day you made me the happiest I'd been for a moment." },
+    card_star1:   { place: "star",    card: true, title: "Fireworks",
+                    text: "I once recorded fireworks for 3 minutes, but my eyes were looking for you in that moment. It turns out you were recording them too, just far from me, where my eyes couldn't catch you." },
+    card_star2:   { place: "star",    card: true, title: "For You",
+                    text: "You are the best girl that ever came into my life, and you taught me everything. Everything I do, every change I've made, is because of you and for you, Dara. I love you." },
 
     wish:       { place: "star",    title: "A Wish",
                   text: ["I made a wish on every star in this game.",
@@ -207,6 +216,9 @@ window.DARA_CONFIG = {
       goodbye: "Goodbye, for now."
     }
   },
+
+  cardSign: "- Denno",
+  cardClose: "tap to close",
 
   credits: ["DARA.EXE", "made by Denno", "for Dara"],
   secret: "You found every star. That's the kind of person you are: you notice the small things."

@@ -342,6 +342,8 @@ function starroom() {
     <rect x="-24" y="372" width="48" height="40" rx="5" fill="#ffd86b" ${st()}/><path d="M0 372V412" stroke="${P}" stroke-width="2"/>
     <path d="M-12 388h-6M12 388h6M-12 396h-6M12 396h6" stroke="${P}" stroke-width="2"/></g>
   ${DARA}
+  ${card("star1", 56, 168)}
+  ${card("star2", 124, 96)}
   ${hs("telescope", "mem", "wish", "Telescope", [34, 288, 74, 156])}
   ${hs("moon", "note", "moon", "The moon", [258, 44, 84, 84])}
   ${hs("mailbox", "mailbox", "mailbox", "Mailbox", [292, 226, 82, 120])}

@@ -308,3 +308,11 @@ body[data-theme=yes] #bg-yes,body[data-theme=talk] #bg-talk,body[data-theme=late
 .replystatus{min-height:26px;font-family:var(--vt)!important;font-size:21px!important;margin-bottom:8px!important}
 .replybtns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:2px}
 .replybtns .menu-btn{flex:1 1 40%;padding:13px 6px;font-size:11px}
+
+/* ---------- the opened card ---------- */
+.cardpaper{position:relative;width:min(84vw,360px);padding:34px 24px 24px;background:#fffaf0 repeating-linear-gradient(to bottom,transparent 0 31px,rgba(255,107,129,.18) 31px 33px);border:var(--line) solid var(--plum);border-radius:6px;box-shadow:10px 10px 0 var(--coral);transform:rotate(-1.5deg);animation:cardin .7s cubic-bezier(.2,.9,.3,1.2) both}
+.cardpaper .tape{position:absolute;top:-14px;left:50%;width:84px;height:26px;transform:translateX(-50%) rotate(3deg);background:rgba(255,216,107,.85);border:2px solid var(--plum)}
+.cardtag{font-family:var(--px);font-size:9px;letter-spacing:1px;color:var(--coral);margin-bottom:16px}
+.cardtext{font-family:var(--script);font-size:clamp(15px,4.4vw,19px);line-height:2.15;color:var(--plum);-webkit-user-select:text;user-select:text}
+.cardsign{font-family:var(--script);font-size:17px;text-align:right;margin-top:14px;color:var(--plum)}
+@keyframes cardin{from{opacity:0;transform:translateY(40px) rotate(-8deg) scale(.8)}to{opacity:1;transform:rotate(-1.5deg)}}
