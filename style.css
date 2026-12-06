@@ -342,3 +342,17 @@ body[data-theme=yes] #bg-yes,body[data-theme=talk] #bg-talk,body[data-theme=late
 .tn-now{margin-top:6px!important}
 .tn-now b{color:var(--coral)}
 .crpol{margin:0 auto 14px;width:min(52vw,200px);padding:8px 8px 30px;transform:rotate(-2deg)}
+
+/* photos keep their own shape (screenshots, tall photos): no square crop in the credits and the big viewer */
+.crpol{width:min(72vw,280px)}
+.polaroid.big{width:min(80vw,340px)}
+.crpol .ph,.polaroid.big .ph{aspect-ratio:auto;background:#fff8ee;display:grid;place-items:center}
+.crpol .ph img,.polaroid.big .ph img{width:100%;height:auto;max-height:44dvh;object-fit:contain}
+.crpol .ph svg,.polaroid.big .ph svg{width:100%;height:auto;aspect-ratio:1}
+.menubox.credits{max-height:94dvh;overflow-y:auto}
+
+/* wider, not taller */
+.menubox.credits{width:min(100%,460px)}
+.crpol{width:min(88%,400px);padding:8px 8px 28px}
+.crpol .ph img,.polaroid.big .ph img{max-height:40dvh}
+.polaroid.big{width:min(90vw,440px)}
