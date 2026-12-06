@@ -165,10 +165,14 @@ window.DARA_CONFIG = {
     title: "THEN AND NOW",
     sub: "What I did, and what I would do now.",
     items: [
-      { then: "[write what you did wrong]",        now: "[write what you would do now]" },
-      { then: "[write another thing you got wrong]", now: "[write what you would do now]" },
-      { then: "[write a third thing]",              now: "[write what you would do now]" },
-      { then: "[write a fourth thing]",             now: "[write what you would do now]" }
+      { then: "I was out of shape, with no achievements and no goals.",
+        now:  "Everything has changed. I'm trying my best, just to be worthy of you, my love." },
+      { then: "I was desperate, always on the wrong path, and I couldn't focus on what I wanted or why I was doing things.",
+        now:  "Now I know the only thing I want is you, Dara. I love you so much." },
+      { then: "I was so addicted to love that I forgot about myself.",
+        now:  "Now I've let that go. I just hope my precious Dara will come back, and that we can be happy together." },
+      { then: "I made a lot of mistakes that can't be taken back. I understand that.",
+        now:  "I still love you despite my mistakes, and I still hope that maybe our paths will cross again." }
     ]
   },
 
