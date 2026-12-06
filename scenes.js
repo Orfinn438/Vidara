@@ -145,7 +145,8 @@ function bedroom() {
   ${hs("picture", "note", "picture", "Picture", [268, 14, 60, 38])}
   ${hs("drawer", "note", "drawer", "Drawer", [312, 292, 72, 54])}
   ${star("star-bed", "s_bed", 218, 22)}
-  ${card("bedroom", 312, 160)}
+  ${hs("snack", "note", "snack", "Snack pack", [234, 412, 50, 60],
+     `<g transform="translate(258 418) rotate(-8)"><path d="M-9 8V-2M-3 8V-6M3 8V-3M9 8V-5" stroke="#e0a877" stroke-width="3" stroke-linecap="round"/><path d="M-13 6H13L11 46H-11Z" fill="#ffd86b" ${st(2)}/><path d="M-13 6l3-4l3 4l3-4l3 4l3-4l3 4l3-4l3 4" fill="#ffd86b" ${st(2)}/><rect x="-9" y="20" width="18" height="12" rx="3" fill="#ff6b81" ${st(1.6)}/></g>`)}
   ${daraHS()}`;
 }
 
@@ -183,7 +184,7 @@ function spot() {
   ${hs("flowers", "note", "flowers", "Flowers", [338, 372, 48, 52])}
   ${hs("birds", "note", "birds", "Birds", [132, 66, 90, 44])}
   ${star("star-spot", "s_spot", 300, 24)}
-  ${card("spot", 340, 100)}
+  <g class="ffs"><circle class="ff" style="animation-delay:0s" cx="40" cy="300" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:0.6s" cx="120" cy="350" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:1.2s" cx="200" cy="320" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:0.3s" cx="260" cy="380" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:1.8s" cx="330" cy="330" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:2.2s" cx="90" cy="410" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:0.9s" cx="310" cy="300" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:1.5s" cx="180" cy="260" r="2.6" fill="#fff3a0"/></g>
   ${daraHS()}`;
 }
 
@@ -220,18 +221,21 @@ function game() {
   ${DARA}
   ${pad(88, 446, "#ff6b81")}${pad(262, 446, "#b8f0d8")}
   ${hs("tv", "tv", "tv", "TV", [112, 64, 176, 132])}
-  ${hs("arcade", "note", "arcade", "Arcade machine", [324, 104, 66, 230])}
+  ${hs("arcade", "catch", "arcade", "Arcade machine", [324, 104, 66, 230])}
   ${hs("bag1", "note", "bag1", "Mint beanbag", [24, 366, 100, 80])}
   ${hs("bag2", "note", "bag2", "Coral beanbag", [274, 372, 100, 76])}
   ${hs("ctrl1", "mem", "controllers", "Controller", [84, 440, 58, 38])}
   ${hs("ctrl2", "mem", "controllers", "Controller", [258, 440, 58, 38])}
   ${star("star-game", "s_game", 58, 124)}
   ${card("game", 52, 196)}
+  ${hs("mlbb", "note", "mlbb", "Her phone", [12, 276, 80, 82],
+     `<g transform="translate(14 292)"><rect x="0" y="34" width="76" height="8" rx="3" fill="#e0a877" ${st(2)}/><rect x="8" y="42" width="6" height="16" fill="#b78f6e"/><rect x="62" y="42" width="6" height="16" fill="#b78f6e"/>` +
+     `<g transform="rotate(-12 36 22)"><rect x="22" y="-4" width="30" height="46" rx="6" fill="${P}" ${st(2)}/><rect x="26" y="1" width="22" height="34" rx="3" fill="#7fd0ff"/><path d="M31 8l12 14M43 8L31 22" stroke="#fff8ee" stroke-width="2.4" stroke-linecap="round"/></g></g>`)}
   ${daraHS()}`;
 }
 
 /* ---------- 4. late night ---------- */
-function night() {
+function night(cfg) {
   const tw = [[130, 70], [170, 52], [260, 60], [280, 130], [150, 190], [220, 200], [118, 120], [290, 86]]
     .map(([x, y], i) => `<circle class="tw" style="animation-delay:${(i * .37).toFixed(2)}s" cx="${x}" cy="${y}" r="${i % 3 ? 1.6 : 2.2}" fill="#fff3c4"/>`).join("");
   const bulbs = [[22, 42, "#ff6b81"], [64, 58, "#ffd86b"], [106, 64, "#b8f0d8"], [150, 52, "#ff9db0"], [190, 34, "#ffd86b"], [240, 34, "#b8e6ff"], [284, 52, "#ff6b81"], [326, 62, "#ffd86b"], [366, 54, "#b8f0d8"]]
@@ -268,6 +272,11 @@ function night() {
   ${hs("nlamp", "note", "nightlamp", "Desk lamp", [356, 250, 32, 52])}
   ${star("star-night", "s_night", 270, 170)}
   ${card("night", 340, 112)}
+  ${hs("poster", "note", "poster", "Poster", [18, 148, 62, 88],
+     `<g transform="translate(49 190)"><rect x="-28" y="-40" width="56" height="80" fill="#14141c" ${st(2)}/><circle cx="0" cy="-4" r="18" fill="#2a2a38"/><path d="M-28 24Q0-8 28 24V40H-28Z" fill="#0b0b12"/><path d="M-28 22H28" stroke="#c0364b" stroke-width="2"/><text x="0" y="-26" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="5" fill="#e8e0f0">ERGO</text><text x="0" y="-19" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="5" fill="#e8e0f0">PROXY</text>` +
+     (cfg.posterImage ? `<image href="${cfg.posterImage}" x="-26" y="-38" width="52" height="76" preserveAspectRatio="xMidYMid slice"/>` : "") + `</g>`)}
+  ${hs("hoodie", "note", "hoodie", "Black hoodie", [346, 160, 50, 80],
+     `<g transform="translate(372 164)"><path d="M0 0V8" stroke="${P}" stroke-width="3"/><path d="M-10 8L0 4L10 8L24 20L18 28L10 24V64H-10V24L-18 28L-24 20Z" fill="#1c1c26" ${st(2)}/><path d="M-6 8Q0 18 6 8" fill="none" stroke="#3a3a4c" stroke-width="2"/></g>`)}
   ${daraHS()}`;
 }
 
@@ -344,6 +353,8 @@ function starroom() {
   ${DARA}
   ${card("star1", 56, 168)}
   ${card("star2", 124, 96)}
+  ${hs("board", "thennow", "board", "Then and now board", [158, 18, 98, 84],
+     `<g transform="translate(207 0)"><path d="M-30 18V2M30 18V2" stroke="${P}" stroke-width="2"/><rect x="-46" y="18" width="92" height="76" rx="6" fill="#b78f6e" ${st()}/><rect x="-38" y="26" width="34" height="60" fill="#fff8ee" ${st(1.6)}/><rect x="4" y="26" width="34" height="60" fill="#fff3b0" ${st(1.6)}/><text x="-21" y="38" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="6" fill="${P}">THEN</text><text x="21" y="38" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="6" fill="${P}">NOW</text><path d="M-33 48h24M-33 56h24M-33 64h18M9 48h24M9 56h24M9 64h18" stroke="${P}" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></g>`)}
   ${hs("telescope", "mem", "wish", "Telescope", [34, 288, 74, 156])}
   ${hs("moon", "note", "moon", "The moon", [258, 44, 84, 84])}
   ${hs("mailbox", "mailbox", "mailbox", "Mailbox", [292, 226, 82, 120])}
@@ -351,6 +362,49 @@ function starroom() {
   ${daraHS()}`;
 }
 
-const R = { bedroom, spot, game, night, attic, starroom };
-return { order: ["bedroom", "spot", "game", "night", "attic", "star"], render: (id, cfg) => (R[id] || R.starroom)(cfg) };
+/* ---------- the place where it started (real photo goes on the shop sign) ---------- */
+function meet(cfg) {
+  const pp = cfg.placePhoto || {};
+  const bl = [[-60,150,46,190],[-6,110,56,230],[300,90,40,250],[350,140,70,200]].map(([x,y,w,h],i)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${i%2?"#2a2552":"#342d63"}"/>` + [0,1,2,3,4].map(r=>`<rect x="${x+8}" y="${y+14+r*30}" width="9" height="12" fill="${(r+i)%3?"#ffd86b":"#4a4380"}"/><rect x="${x+w-18}" y="${y+14+r*30}" width="9" height="12" fill="${(r+i)%2?"#4a4380":"#ffd86b"}"/>`).join("")).join("");
+  const tws = [...Array(16)].map((_,i)=>`<circle class="tw" style="animation-delay:${(i%6)*.4}s" cx="${(i*83)%400}" cy="${-30+(i*47)%150}" r="${i%3?1.3:2}" fill="#fff3c4"/>`).join("");
+  const person = (cx, hair, top, long, lean) => `<g transform="translate(${cx} 0) rotate(${lean} 0 330)">
+    <rect x="-22" y="298" width="44" height="58" rx="16" fill="${top}" ${st()}/>
+    <circle cx="0" cy="272" r="22" fill="#ffe3d0" ${st()}/>
+    ${long ? `<path d="M-24 270C-26 244 26 244 24 270L28 322Q0 332-28 322Z" fill="#1a1426" ${st()}/>` : `<path d="M-22 270C-24 246 24 246 22 270C12 262-12 262-22 270Z" fill="#1a1426" ${st()}/>`}</g>`;
+  return `
+  <defs>
+    <linearGradient id="mt-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171a45"/><stop offset=".55" stop-color="#4a3b86"/><stop offset="1" stop-color="#e49aa8"/></linearGradient>
+    <radialGradient id="mt-lamp"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="-800" y="-800" width="2000" height="1130" fill="url(#mt-sky)"/>
+  ${tws}${bl}
+  <rect x="262" y="14" width="150" height="320" fill="#efe3f6" ${st()}/>
+  <rect x="250" y="8" width="170" height="16" rx="4" fill="#ff9db0" ${st()}/>
+  ${hs("placephoto", "placephoto", "place", "The place", [270, 36, 104, 90],
+     `<rect x="274" y="40" width="96" height="80" rx="4" fill="#fff8ee" ${st(2.5)}/><rect x="280" y="46" width="84" height="68" fill="#ffd1dc"/><path d="M322 100l-17-17c-6-6 0-15 9-13c4 1 6 4 8 6c2-2 4-5 8-6c9-2 15 7 9 13z" fill="#ff6b81" ${st(1.6)}/>` +
+     (pp.src ? `<image href="${pp.src}" x="280" y="46" width="84" height="68" preserveAspectRatio="xMidYMid slice"/>` : "") + `<rect x="280" y="46" width="84" height="68" fill="none" stroke="${P}" stroke-width="1.6"/>`)}
+  <rect x="-800" y="334" width="2000" height="1200" fill="#7b74a8"/>
+  <rect x="-800" y="334" width="2000" height="10" fill="#a29bc9" ${st(2)}/>
+  <path d="M-800 400H1200M-800 452H1200" stroke="${P}" stroke-opacity=".18" stroke-width="2"/>
+  <circle cx="62" cy="112" r="96" fill="url(#mt-lamp)"/>
+  ${hs("streetlamp", "note", "streetlamp", "Street lamp", [38, 84, 50, 256],
+     `<rect x="58" y="120" width="8" height="222" fill="#3a3550" ${st(2)}/><rect x="44" y="98" width="36" height="24" rx="8" fill="#ffe9a0" ${st(2.5)}/>`)}
+  <rect x="96" y="352" width="208" height="14" rx="5" fill="#b78f6e" ${st()}/>
+  <rect x="96" y="312" width="208" height="30" rx="6" fill="#b78f6e" ${st()}/><path d="M96 327H304" stroke="${P}" stroke-opacity=".4" stroke-width="2"/>
+  <rect x="108" y="366" width="10" height="38" fill="#7a5b44" ${st(2)}/><rect x="282" y="366" width="10" height="38" fill="#7a5b44" ${st(2)}/>
+  ${hs("couple", "note", "couple", "Two people on a bench", [140, 246, 130, 170],
+     `<rect x="154" y="366" width="14" height="46" rx="5" fill="${P}"/><rect x="178" y="366" width="14" height="46" rx="5" fill="${P}"/><rect x="214" y="366" width="14" height="46" rx="5" fill="${P}"/><rect x="238" y="366" width="14" height="46" rx="5" fill="${P}"/>` +
+     person(176, "", "#d9c8ff", true, 4) + person(232, "", "#6f93c4", false, -2))}
+  ${hs("flowerbench", "note", "flowerbench", "A flower", [98, 314, 42, 40],
+     `<g transform="translate(116 350)"><path d="M0 0L-4-26" stroke="#5fb987" stroke-width="3" stroke-linecap="round"/><circle cx="-5" cy="-32" r="8" fill="#ff6b81" ${st(2)}/><circle cx="-5" cy="-32" r="3" fill="#ffd86b"/></g>`)}
+  ${hs("cigs", "note", "cigs", "A pack", [262, 332, 44, 38],
+     `<g transform="translate(272 348)"><rect x="0" y="-6" width="20" height="16" rx="2" fill="#fff8ee" ${st(1.8)}/><rect x="0" y="-6" width="20" height="5" fill="#ff6b81"/><path d="M24 4h12" stroke="#fff8ee" stroke-width="3" stroke-linecap="round"/><path d="M34 4h2" stroke="#ff9d4a" stroke-width="3" stroke-linecap="round"/></g>`)}
+  ${hs("gift", "note", "gift", "A gift box", [308, 386, 62, 58],
+     `<g transform="translate(316 394)"><rect x="0" y="12" width="46" height="36" rx="3" fill="#ffd1dc" ${st()}/><rect x="-3" y="6" width="52" height="12" rx="3" fill="#ff9db0" ${st()}/><path d="M23 6V48" stroke="#ff6b81" stroke-width="5"/><path d="M23 6Q8-12 10 2Q12 8 23 6Q34 8 36 2Q38-12 23 6" fill="#ff6b81" ${st(1.8)}/></g>`)}
+  ${card("meet", 292, 178)}
+  ${card("job", 344, 178)}`;
+}
+
+const R = { bedroom, spot, game, night, attic, meet, starroom };
+return { order: ["bedroom", "spot", "game", "night", "attic", "meet", "star"], render: (id, cfg) => (R[id] || R.starroom)(cfg) };
 })();

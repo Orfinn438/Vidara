@@ -34,18 +34,23 @@ function clearSave() {
   found.clear(); stars.clear();
 }
 
-/* ---------- music ---------- */
+/* ---------- music: main / star room / after-CONTINUE (fails silently if a file is missing) ---------- */
 const Music = (() => {
-  let a = null, ok = true, fadeT = null, muted = false, idx = 0, paused = false;
-  const tracks = CFG.songs && CFG.songs.length ? CFG.songs : [];
+  const S = CFG.songs || {};
+  let a = null, ok = true, fadeT = null, swT = null, muted = false, paused = false, cur = "main", target = 0;
+  const failed = new Set();
   function ensure() {
-    if (a || !tracks.length) return;
+    if (a || !S.main) return;
     a = new Audio(); a.loop = true; a.preload = "auto"; a.volume = 0; a.muted = muted;
-    a.addEventListener("error", () => { ok = false; });
-    a.src = tracks[0].file;
+    a.addEventListener("error", () => {
+      if (cur !== "main") { failed.add(cur); cur = "main"; a.src = S.main; play(); fade(target, 1200); }
+      else ok = false;
+    });
+    a.src = S.main;
   }
-  function fadeTo(v, ms) {
+  function fade(v, ms) {
     if (!a) return;
+    target = v;
     clearInterval(fadeT);
     const from = a.volume, t0 = performance.now();
     fadeT = setInterval(() => {
@@ -54,14 +59,18 @@ const Music = (() => {
       if (k >= 1) clearInterval(fadeT);
     }, 50);
   }
-  const play = () => { const p = a.play(); if (p && p.catch) p.catch(() => {}); };
+  const play = () => { if (paused) return; const p = a.play(); if (p && p.catch) p.catch(() => {}); };
   return {
-    count: () => tracks.length,
-    start() { ensure(); if (!a || !ok) return; paused = false; play(); fadeTo(CFG.VOL_MAIN, 3000); },
-    fadeTo(v, ms = 2500) { if (a && ok) fadeTo(v, ms); },
-    stop() { if (!a) return; clearInterval(fadeT); a.pause(); try { a.currentTime = 0; a.volume = 0; } catch (e) {} },
+    start() { ensure(); if (!a || !ok) return; paused = false; cur = "main"; a.src = S.main; play(); fade(CFG.VOL_MAIN, 3000); },
+    fadeTo(v, ms = 2500) { if (a && ok) fade(v, ms); },
+    stop() { if (!a) return; clearInterval(fadeT); clearTimeout(swT); a.pause(); cur = "main"; try { a.currentTime = 0; a.volume = 0; } catch (e) {} },
     toggle() { muted = !muted; if (a) a.muted = muted; return muted; },
-    next() { if (!a || tracks.length < 2) return null; idx = (idx + 1) % tracks.length; a.src = tracks[idx].file; paused = false; play(); return tracks[idx].title; },
+    switchTo(key) {
+      if (!a || !ok || key === cur || !S[key] || failed.has(key)) return;
+      cur = key; const v = target || CFG.VOL_MAIN;
+      fade(0, 700); clearTimeout(swT);
+      swT = setTimeout(() => { a.src = S[key]; play(); fade(v, 1500); }, 750);
+    },
     pauseToggle() { if (!a) return null; paused = !paused; if (paused) a.pause(); else play(); return paused; }
   };
 })();
@@ -188,6 +197,7 @@ function setPlace(id) {
   $$(".sc", stage).forEach(s => s.classList.toggle("active", s.id === "sc-" + id));
   $("#photocard").hidden = true;
   lastAct = Date.now();
+  if (phase === "hub" || phase === "intro") Music.switchTo(id === "star" ? "star" : "main");
 }
 
 /* ---------- toast ---------- */
@@ -277,6 +287,7 @@ function openCard(ref) {
   $("#cardSign").textContent = CFG.cardSign || ""; $("#cardTap").textContent = CFG.cardClose || "";
   const p = $(".cardpaper"); p.style.animation = "none"; void p.offsetWidth; p.style.animation = "";
   openOv("cardOv");
+  if (m.fx === "fireworks") FW.start();
   if (!was && before < CFG.NEED_MEMORIES && found.size >= CFG.NEED_MEMORIES) setTimeout(() => toast(CFG.unlockToast), 900);
 }
 function openMemory(ref) {
@@ -345,7 +356,7 @@ function openPhoto(i) {
   openOv("photoOv");
 }
 
-const PLACE_COL = { bedroom: "#ffd1dc", spot: "#b8f0d8", game: "#d9c8ff", night: "#262a63", attic: "#e8c39e", star: "#3a2f78" };
+const PLACE_COL = { bedroom: "#ffd1dc", spot: "#b8f0d8", game: "#d9c8ff", night: "#262a63", attic: "#e8c39e", meet: "#4a3b86", star: "#3a2f78" };
 /* ---------- map ---------- */
 function openMap() {
   const list = $("#mapList"); list.innerHTML = "";
@@ -371,6 +382,95 @@ function goPlace(id) {
   if (phase !== "hub") return;
   setPlace(id);
   say(CFG.places[id].enter, CFG.places[id].name.toUpperCase());
+}
+
+/* ---------- fireworks (on the fireworks card) ---------- */
+const FW = (() => {
+  let raf = 0, parts = [], cv, ctx, W, H, t0, nextB, last;
+  const COLS = ["#ff6b81", "#ffd86b", "#b8e6ff", "#d9c8ff", "#b8f0d8", "#ffffff"];
+  function burst() {
+    const x = W * (0.15 + Math.random() * 0.7), y = H * (0.1 + Math.random() * 0.4), col = COLS[(Math.random() * COLS.length) | 0];
+    for (let i = 0; i < 48; i++) { const an = Math.random() * 6.283, sp = 50 + Math.random() * 130; parts.push({ x, y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, a: 1, c: col }); }
+  }
+  function loop(t) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+    const el = (t - t0) / 1000;
+    if (el < 6 && el >= nextB) { burst(); nextB += 0.7 + Math.random() * 0.5; }
+    ctx.clearRect(0, 0, W, H);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.vy += 90 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a -= dt * 0.6;
+      if (p.a <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = p.a; ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x), Math.round(p.y), 3, 3);
+    }
+    ctx.globalAlpha = 1;
+    if (el > 8 && !parts.length) stop();
+  }
+  function stop() { cancelAnimationFrame(raf); raf = 0; parts = []; if (ctx) ctx.clearRect(0, 0, W, H); }
+  return {
+    start() {
+      if (reduce) return;
+      cv = $("#fwCanvas"); const r = cv.getBoundingClientRect(); W = cv.width = Math.max(1, Math.round(r.width)); H = cv.height = Math.max(1, Math.round(r.height));
+      ctx = cv.getContext("2d"); parts = []; nextB = 0.3; last = performance.now(); t0 = last;
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    },
+    stop
+  };
+})();
+
+/* ---------- then and now ---------- */
+function openTN() {
+  const T = CFG.thenNow, list = $("#tnList"); list.innerHTML = "";
+  $("#tnTitle").textContent = T.title; $("#tnSub").textContent = T.sub;
+  T.items.forEach(it => {
+    const d = document.createElement("div"); d.className = "tn";
+    const a = document.createElement("p"), b = document.createElement("p");
+    a.className = "tn-then"; b.className = "tn-now";
+    const la = document.createElement("b"), lb = document.createElement("b");
+    la.textContent = "THEN"; lb.textContent = "NOW";
+    a.append(la, " " + it.then); b.append(lb, " " + it.now);
+    d.append(a, b); list.appendChild(d);
+  });
+  openOv("tnOv");
+}
+$("#tnClose").addEventListener("click", () => closeOv("tnOv"));
+
+/* ---------- catch the hearts ---------- */
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L4 13C0 9 3 3 8 4C10 4.500 11.500 6 12 7C12.500 6 14 4.500 16 4C21 3 24 9 20 13Z" fill="currentColor" stroke="#3a2447" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+let catchTimer = null;
+function openCatch() {
+  const C = CFG.catchGame, field = $("#catchField"), GOAL = 12;
+  field.innerHTML = ""; let n = 0, over = false;
+  $("#catchTitle").textContent = C.title; $("#catchSub").textContent = C.sub;
+  const upd = () => { $("#catchCount").textContent = fmt(C.count, { n, total: GOAL }); };
+  upd(); openOv("catchOv");
+  clearInterval(catchTimer);
+  const colors = ["#ff6b81", "#ffd86b", "#d9c8ff", "#ff9db0"];
+  const spawn = () => {
+    if (over || !$("#catchOv").classList.contains("open")) { clearInterval(catchTimer); return; }
+    const b = document.createElement("button"); b.type = "button"; b.className = "fh"; b.innerHTML = HEART; b.setAttribute("aria-label", "Heart");
+    b.style.left = (6 + Math.random() * 80) + "%"; b.style.color = colors[(Math.random() * colors.length) | 0];
+    b.style.animationDuration = (reduce ? 9 : 3.6 + Math.random() * 1.6) + "s";
+    b.addEventListener("animationend", () => b.remove());
+    b.addEventListener("click", () => {
+      if (over) return; b.remove(); n++; upd();
+      if (n >= GOAL) {
+        over = true; clearInterval(catchTimer); $("#catchSub").textContent = C.won;
+        setTimeout(() => { closeOv("catchOv"); openMemory("card_arcade"); }, 1100);
+      }
+    });
+    field.appendChild(b);
+  };
+  spawn(); catchTimer = setInterval(spawn, 700);
+}
+$("#catchClose").addEventListener("click", () => { closeOv("catchOv"); clearInterval(catchTimer); });
+
+/* ---------- the photo of the place ---------- */
+function openPlacePhoto() {
+  const p = CFG.placePhoto || {};
+  fillPicture($("#lbPh"), p.src, p.caption, "photo");
+  $("#lbCap").textContent = p.caption || "";
+  openOv("photoOv");
 }
 
 /* ---------- sticker book ---------- */
@@ -451,16 +551,15 @@ function useHotspot(el) {
     return say(off ? CFG.lampLines.off : CFG.lampLines.on, "");
   }
   if (t === "record") {
-    if (Music.count() > 1) {
-      const title = Music.next();
-      return say(title ? fmt(CFG.recordLines.now, { title }) : CFG.recordLines.paused, "");
-    }
     const p = Music.pauseToggle();
     return say(p ? CFG.recordLines.paused : CFG.recordLines.resumed, "");
   }
   if (t === "dara") return say(pick(CFG.daraLines), "");
   if (t === "tv") return openMini();
   if (t === "mailbox") return openReply();
+  if (t === "thennow") return openTN();
+  if (t === "catch") return openCatch();
+  if (t === "placephoto") return openPlacePhoto();
   if (t === "stickers") return openBook();
   if (t === "photo") return openPhoto(+ref);
   if (t === "chest") {
@@ -494,6 +593,7 @@ function startIntro() { phase = "intro"; setHud("intro"); setPlace("bedroom"); p
 function startOutro() {
   if (phase !== "hub") return;
   closeAllOv();
+  Music.switchTo("outro");
   phase = "outro"; setHud("outro");
   $("#photocard").hidden = true;
   playLines(CFG.outro, () => { room.classList.add("warm"); startPromise(); });
@@ -502,6 +602,7 @@ function startOutro() {
 /* the handwritten promise */
 let pStage = 0, pTimers = [];
 function startPromise() {
+  Music.switchTo("outro");
   phase = "promise"; setHud("promise");
   const P = CFG.promise;
   dlg.classList.add("promise");
@@ -600,6 +701,8 @@ $("#againBtn").addEventListener("click", restart);
 $("#creditsBtn").addEventListener("click", () => {
   const cr = CFG.credits || [];
   $("#cr1").textContent = cr[0] || ""; $("#cr2").textContent = cr[1] || ""; $("#cr3").textContent = cr[2] || "";
+  const pw = $("#crPolw"); pw.hidden = true;
+  if (CFG.creditsPhoto) loadImg(CFG.creditsPhoto, "").then(im => { if (im) { $("#crPh").innerHTML = ""; $("#crPh").appendChild(im); pw.hidden = false; } });
   const s = $("#crSecret"); s.hidden = stars.size < TOTAL_STAR; s.textContent = CFG.secret || "";
   openOv("creditsOv");
 });
@@ -662,7 +765,7 @@ $("#mapClose").addEventListener("click", () => closeOv("mapOv"));
 $("#contBtn").addEventListener("click", () => { if (phase === "hub" && !anyOverlay()) startOutro(); });
 $("#miniClose").addEventListener("click", () => closeOv("miniOv"));
 $("#photoOv").addEventListener("click", () => closeOv("photoOv"));
-$("#cardOv").addEventListener("click", () => closeOv("cardOv"));
+$("#cardOv").addEventListener("click", () => { closeOv("cardOv"); FW.stop(); });
 $("#mute").addEventListener("click", () => {
   const m = Music.toggle(); $("#mute").setAttribute("aria-pressed", String(m));
   $("#mute").setAttribute("aria-label", m ? "Unmute music" : "Mute music");

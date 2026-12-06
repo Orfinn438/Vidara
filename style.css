@@ -316,3 +316,29 @@ body[data-theme=yes] #bg-yes,body[data-theme=talk] #bg-talk,body[data-theme=late
 .cardtext{font-family:var(--script);font-size:clamp(15px,4.4vw,19px);line-height:2.15;color:var(--plum);-webkit-user-select:text;user-select:text}
 .cardsign{font-family:var(--script);font-size:17px;text-align:right;margin-top:14px;color:var(--plum)}
 @keyframes cardin{from{opacity:0;transform:translateY(40px) rotate(-8deg) scale(.8)}to{opacity:1;transform:rotate(-1.5deg)}}
+
+/* ---------- v3.2: new place, tod for Our spot, fireworks, mini-game, then/now, credits photo ---------- */
+.stagewrap[data-place=meet]{background:#4a3b86}
+.ffs{opacity:0;transition:opacity 1.5s}
+.stagewrap[data-tod=night] .ffs{opacity:1}
+.ff{animation:ffl 3.2s ease-in-out infinite}
+@keyframes ffl{0%,100%{opacity:.15;transform:translate(0,0)}50%{opacity:1;transform:translate(6px,-8px)}}
+.sc{transition:opacity .5s ease,visibility 0s linear .5s,filter 1.6s ease}
+.sc.active{transition:opacity .5s ease,visibility 0s,filter 1.6s ease}
+.stagewrap::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:multiply;transition:opacity 1.6s ease,background 1.6s ease}
+.stagewrap[data-place=spot][data-tod=sunset]::after{opacity:1;background:rgba(255,150,90,.32)}
+.stagewrap[data-place=spot][data-tod=night]::after{opacity:1;background:rgba(40,52,140,.62)}
+.stagewrap[data-tod=night] #sc-spot{filter:brightness(.85)}
+#fwCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#catchField{position:relative;height:min(46dvh,320px);margin-bottom:8px;overflow:hidden;background:linear-gradient(#fff3fa,#ffe5ef);border:var(--line) solid var(--plum);border-radius:12px}
+.fh{position:absolute;top:-44px;width:42px;height:42px;padding:0;animation:fall linear forwards}
+.fh svg{width:100%;height:100%;filter:drop-shadow(2px 2px 0 rgba(58,36,71,.25))}
+@keyframes fall{to{transform:translateY(min(52dvh,370px))}}
+#tnList{max-height:52dvh;overflow-y:auto;text-align:left;margin-bottom:6px}
+.tn{margin-bottom:12px;padding:10px 12px;background:#fff;border:2px solid var(--plum);border-radius:10px}
+.tn p{font-size:20px;line-height:1.3;margin:0!important}
+.tn b{font-family:var(--px);font-size:9px;letter-spacing:1px;margin-right:6px}
+.tn-then{opacity:.6}
+.tn-now{margin-top:6px!important}
+.tn-now b{color:var(--coral)}
+.crpol{margin:0 auto 14px;width:min(52vw,200px);padding:8px 8px 30px;transform:rotate(-2deg)}

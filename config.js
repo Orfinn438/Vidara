@@ -10,11 +10,13 @@ window.DARA_CONFIG = {
   NEED_MEMORIES: 7,          // memories she has to open before CONTINUE appears (she can also use "skip ahead" in the menu)
   VOL_MAIN: 0.5,             // song volume after START
 
-  /* Songs. The record player in the bedroom switches between them (with one song it pauses / resumes). */
-  songs: [
-    { file: "assets/song.mp3", title: "Track 1" }
-    // , { file: "assets/song2.mp3", title: "Track 2" }
-  ],
+  /* Songs (three of them). "main" plays in the rooms, "star" in the secret Star room, "outro" after she presses CONTINUE
+     and through the endings. If star or outro is missing, the main song just keeps playing. */
+  songs: {
+    main:  "assets/song.mp3",
+    star:  "assets/song_star.mp3",
+    outro: "assets/song_after.mp3"
+  },
 
   /* ---------- the story ---------- */
   intro: [
@@ -42,6 +44,11 @@ window.DARA_CONFIG = {
     sign: "- Denno"
   },
 
+  /* A real photo of the place you met. It goes on the shop sign in "Where we met" (tap it to enlarge). */
+  placePhoto: { src: "assets/place.jpg", caption: "Where it all started." },
+  /* Optional picture for the anime poster in the Late night room (leave empty to keep the drawn poster). */
+  posterImage: "",
+
   /* ---------- the places ---------- */
   places: {
     bedroom: { name: "My room",      enter: "My room. The shelf has four cartridges, and a few other things want your attention." },
@@ -49,6 +56,7 @@ window.DARA_CONFIG = {
     game:    { name: "Game room",    enter: "The game room. Two controllers, one screen, and a TV that's still on." },
     night:   { name: "Late night",   enter: "The late-night room. It's quiet in here, and the clock doesn't move." },
     attic:   { name: "Memory attic", enter: "The memory attic. Photos, boxes, and a chest that's waiting for something." },
+    meet:    { name: "Where we met", enter: "The place where it started. A bench, a street lamp, and a few things I couldn't leave out." },
     star:    { name: "Star room",    enter: "The star room. A telescope, a mailbox, and a book with room for every memory." }
   },
   starLocked: "A door with six little stars on it. Maybe it opens when you find them all.",
@@ -78,9 +86,9 @@ window.DARA_CONFIG = {
     stargaze:   { place: "night",   title: "The Window",   text: "At 3 a.m. the whole world went quiet, and your voice was the only thing I wanted to hear." },
 
     /* The cards: each opens as a real card on the screen (card: true). Edit the text freely. */
-    card_bedroom: { place: "bedroom", card: true, title: "Your Job",
+    card_job:     { place: "meet",    card: true, title: "Your Job",
                     text: "I remember how I came to your job every single day, trying my luck to see if I'd see you today." },
-    card_spot:    { place: "spot",    card: true, title: "Our First Place",
+    card_meet:    { place: "meet",    card: true, title: "Our First Place",
                     text: "I remember the place where we first met. It's still my favorite." },
     card_game:    { place: "game",    card: true, title: "June",
                     text: "I wish I had been different in June. Maybe then everything would be alright." },
@@ -88,7 +96,9 @@ window.DARA_CONFIG = {
                     text: "I realized something in June: when you feel that a person is really trying, you give them a reward, even if you don't love or like them." },
     card_attic:   { place: "attic",   card: true, title: "The Kiss",
                     text: "I remember your first kiss. Even though it ended badly, that day you made me the happiest I'd been for a moment." },
-    card_star1:   { place: "star",    card: true, title: "Fireworks",
+    card_arcade:  { place: "game",    card: true, title: "Player Two",
+                    text: "You don't need a high score for me. You just need to be next to me while I play." },
+    card_star1:   { place: "star",    card: true, title: "Fireworks", fx: "fireworks",
                     text: "I once recorded fireworks for 3 minutes, but my eyes were looking for you in that moment. It turns out you were recording them too, just far from me, where my eyes couldn't catch you." },
     card_star2:   { place: "star",    card: true, title: "For You",
                     text: "You are the best girl that ever came into my life, and you taught me everything. Everything I do, every change I've made, is because of you and for you, Dara. I love you." },
@@ -121,6 +131,15 @@ window.DARA_CONFIG = {
     lights:    ["Fairy lights. They blink slowly, like they're listening."],
     boxes:     ["Boxes of things that were too good to throw away."],
     lantern:   ["An old lantern. It still glows if you believe in it."],
+    mlbb:      ["Her phone, mid-match. I heard 'one more game' more times than I can count.", "I never minded."],
+    snack:     ["Çubuq krakeri. A pack never lasts long when she's around."],
+    hoodie:    ["A black hoodie. Black was always her color."],
+    poster:    ["Ergo Proxy. A dome, a long strange story, and a character she loves: Re-l Mayer.", "I still don't understand the plot. I understand why she loves it."],
+    couple:    ["Two people on a bench, sitting a little closer than they needed to.", "That's all I wanted to keep from that night."],
+    flowerbench:["A single flower. Not much, but I meant it."],
+    cigs:      ["A pack of cigarettes. I'm not proud of every habit I had back then."],
+    gift:      ["A gift box. I hoped you'd like what was inside."],
+    streetlamp:["The street lamp. It stayed on a little longer than the night did."],
     moon:      ["The moon doesn't take sides. It just keeps the sky company.", "It's a good thing to look at when you can't sleep."]
   },
   windowLines: {
@@ -140,6 +159,21 @@ window.DARA_CONFIG = {
   starFound:   "★ A tiny star! ({n}/{total})",
   starsAll:    "★ That's every star. Thank you for looking so closely. A door opened somewhere.",
   hint:        "Tap things around the room. Some of them have something to say.",
+
+  /* ---------- the "then and now" board in the Star room (write your own: one honest line each) ---------- */
+  thenNow: {
+    title: "THEN AND NOW",
+    sub: "What I did, and what I would do now.",
+    items: [
+      { then: "[write what you did wrong]",        now: "[write what you would do now]" },
+      { then: "[write another thing you got wrong]", now: "[write what you would do now]" },
+      { then: "[write a third thing]",              now: "[write what you would do now]" },
+      { then: "[write a fourth thing]",             now: "[write what you would do now]" }
+    ]
+  },
+
+  /* ---------- the hearts mini-game (arcade in the Game room) ---------- */
+  catchGame: { title: "CATCH THE HEARTS", sub: "Tap the hearts as they fall. No timer, no rush.", count: "{n}/{total} caught", won: "You caught them all!" },
 
   /* ---------- sticker book (in the Star room): one sticker for every memory she opens ---------- */
   stickerBook: { title: "STICKER BOOK", sub: "{n}/{total} stickers. Tap one to read it again.", empty: "Not found yet." },
@@ -220,6 +254,7 @@ window.DARA_CONFIG = {
   cardSign: "- Denno",
   cardClose: "tap to close",
 
-  credits: ["DARA.EXE", "made by Denno", "for Dara"],
+  credits: ["Thank you for playing", "DARA.EXE · made by Denno", "for Dara"],
+  creditsPhoto: "assets/us.jpg",   // a photo of the two of you, shown on the credits screen (hidden if the file is missing)
   secret: "You found every star. That's the kind of person you are: you notice the small things."
 };

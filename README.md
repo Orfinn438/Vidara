@@ -11,8 +11,11 @@ config.js      ALL the words, memories, photo captions, endings, contact link, s
 scenes.js      the drawn places (inline SVG)
 script.js      game logic
 assets/
-  song.mp3       background song (loops)           optional
-  song2.mp3 ...  more songs (see config.js)        optional
+  song.mp3        main song in the rooms (loops)       optional
+  song_star.mp3   song in the secret Star room         optional
+  song_after.mp3  song after CONTINUE and the endings  optional
+  place.jpg       photo of the place you met           optional
+  us.jpg          photo of you two, credits screen     optional
   yes.png  no.png  talk.png  later.png             ending pictures, optional
   photos/1.jpg ... 6.jpg                           photo wall pictures, optional
 ```
@@ -37,6 +40,14 @@ Open `config.js`. Keep the quotes and commas as they are.
 - Finding all six hidden stars opens a secret **Star room** (on the map). It has a telescope, a **sticker book** (one sticker per memory she opens; tap one to read it again) and a **mailbox**.
 - The mailbox opens the **reply box**, and so do the YES and TALK FIRST endings. The NO, NOT YET and leave endings have none.
 - Without setup, the reply box lets her copy her message and open your `CONTACT_URL` chat. For messages to arrive in your email, make a free form on formspree.io and paste its address into `REPLY_ENDPOINT` in `config.js`.
+
+## More things to edit in config.js
+
+- `thenNow`: the four "then / now" lines on the board in the Star room. The placeholders are in square brackets: replace them all.
+- `placePhoto` and `creditsPhoto`: the photo on the shop sign in "Where we met", and the picture on the thank-you screen.
+- `notes`: the small texts for her favorite things (phone, snack, black hoodie, anime poster) and for the objects in "Where we met".
+- `posterImage`: optional picture for the anime poster.
+- At night (or sunset) the Our spot scene changes with the visitor's local time, and tapping the bedroom window cycles it.
 
 ## Controls
 
