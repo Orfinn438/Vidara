@@ -356,3 +356,31 @@ body[data-theme=yes] #bg-yes,body[data-theme=talk] #bg-talk,body[data-theme=late
 .crpol{width:min(88%,400px);padding:8px 8px 28px}
 .crpol .ph img,.polaroid.big .ph img{max-height:40dvh}
 .polaroid.big{width:min(90vw,440px)}
+
+/* ---------- v3.4: poke, Dara reactions, secret card, her room, outfit, postcards ---------- */
+.stagewrap[data-place=her]{background:#17141f}
+.hs{transform-box:fill-box;transform-origin:center}
+.hs.poke{animation:poke .5s ease}
+@keyframes poke{0%{transform:scale(1)}30%{transform:scale(1.14) rotate(-4deg)}60%{transform:scale(.95) rotate(3deg)}100%{transform:none}}
+.dara{transform-box:fill-box;transform-origin:50% 100%}
+.dara.r-hop{animation:dhop .6s ease}
+.dara.r-wiggle{animation:dwig .7s ease}
+.dara.r-spin{animation:dspin .9s ease}
+.dara.r-bow{animation:dbow .8s ease}
+@keyframes dhop{0%,100%{transform:translateY(0)}35%{transform:translateY(-28px)}60%{transform:translateY(0)}78%{transform:translateY(-8px)}}
+@keyframes dwig{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-4deg)}}
+@keyframes dspin{0%{transform:scaleX(1)}25%{transform:scaleX(0)}50%{transform:scaleX(-1)}75%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes dbow{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(10deg) translateY(6px)}}
+.peekcard{transition:transform .5s cubic-bezier(.2,.9,.3,1.2)}
+.hs.out .peekcard{transform:translateY(20px) scale(1.15)}
+.beam{opacity:.18;transition:opacity .5s}
+.hs.on ~ .beam,.sc:has(.hs.on) .beam{opacity:.9;animation:beamf 1.6s ease-in-out infinite}
+@keyframes beamf{50%{opacity:.6}}
+.swlabel{font-family:var(--px)!important;font-size:9px!important;letter-spacing:1px;margin:6px 0 8px!important}
+.swrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.sw{width:44px;height:44px;border-radius:50%;border:2.5px solid var(--plum);box-shadow:3px 3px 0 var(--plum)}
+.sw.on{outline:3px solid var(--coral);outline-offset:3px}
+.posttabs{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
+.posttabs button{width:48px;height:36px;font-family:var(--px);font-size:11px;border:2.5px solid var(--plum);border-radius:8px;box-shadow:3px 3px 0 var(--plum)}
+.posttabs button.on{outline:3px solid var(--coral);outline-offset:2px}
+#postText{display:block;width:100%;min-height:120px;resize:vertical;margin-bottom:8px;padding:12px;font-family:var(--script);font-size:15px;line-height:1.9;color:var(--plum);border:var(--line) solid var(--plum);border-radius:8px;-webkit-user-select:text;user-select:text}

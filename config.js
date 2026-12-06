@@ -10,11 +10,12 @@ window.DARA_CONFIG = {
   NEED_MEMORIES: 12,          // memories she has to open before CONTINUE appears (she can also use "skip ahead" in the menu)
   VOL_MAIN: 0.5,             // song volume after START
 
-  /* Songs (three of them). "main" plays in the rooms, "star" in the secret Star room, "outro" after she presses CONTINUE
+  /* Songs (three of them). "main" plays in the rooms, "star" in the secret Star room, "her" in Her room (the song she likes), "outro" after she presses CONTINUE
      and through the endings. If star or outro is missing, the main song just keeps playing. */
   songs: {
     main:  "assets/song.mp3",
     star:  "assets/song_star.mp3",
+    her:   "assets/song_her.mp3",
     outro: "assets/song_after.mp3"
   },
 
@@ -57,6 +58,7 @@ window.DARA_CONFIG = {
     night:   { name: "Late night",   enter: "The late-night room. It's quiet in here, and the clock doesn't move." },
     attic:   { name: "Memory attic", enter: "The memory attic. Photos, boxes, and a chest that's waiting for something." },
     meet:    { name: "Where we met", enter: "The place where it started. A bench, a street lamp, and a few things I couldn't leave out." },
+    her:     { name: "Her room",     enter: "Her room. Black walls, red light, a ceiling full of soft toys. Everything in here is a little bit her." },
     star:    { name: "Star room",    enter: "The star room. A telescope, a mailbox, and a book with room for every memory." }
   },
   starLocked: "A door with six little stars on it. Maybe it opens when you find them all.",
@@ -98,6 +100,11 @@ window.DARA_CONFIG = {
                     text: "I remember your first kiss. Even though it ended badly, that day you made me the happiest I'd been for a moment." },
     card_arcade:  { place: "game",    card: true, title: "Player Two",
                     text: "You don't need a high score for me. You just need to be next to me while I play." },
+    card_date:    { place: "game",    card: true, title: "Under the TV",
+                    text: "June 26, 2026." },
+    herroom:      { place: "her",     title: "Her Room",
+                    text: ["Black walls, red light, and a ceiling full of soft toys.",
+                           "It's the coziest place I know, because it's the most you."] },
     card_star1:   { place: "star",    card: true, title: "Fireworks", fx: "fireworks",
                     text: "I once recorded fireworks for 3 minutes, but my eyes were looking for you in that moment. It turns out you were recording them too, just far from me, where my eyes couldn't catch you." },
     card_star2:   { place: "star",    card: true, title: "For You",
@@ -140,6 +147,12 @@ window.DARA_CONFIG = {
     cigs:      ["A pack of cigarettes. I'm not proud of every habit I had back then."],
     gift:      ["A gift box. I hoped you'd like what was inside."],
     streetlamp:["The street lamp. It stayed on a little longer than the night did."],
+    toybear:   ["A bear hanging from the ceiling. He has been hanging out here for a long time."],
+    toybunny:  ["A bunny with very long ears, dangling and listening to everything."],
+    toycat:    ["A black cat with red eyes. It looks like it knows something."],
+    toystar:   ["A little star plush. Not the real kind, but just as hard to catch."],
+    toyheart:  ["A red heart, right above where Dara stands."],
+    herbed:    ["A bed with a black blanket and a red pillow. Cozy is an understatement."],
     moon:      ["The moon doesn't take sides. It just keeps the sky company.", "It's a good thing to look at when you can't sleep."]
   },
   windowLines: {
@@ -182,6 +195,37 @@ window.DARA_CONFIG = {
     { src: "assets/film1.jpg", caption: "Her favorite film." },
     { src: "assets/film2.jpg", caption: "Another one she loves." }
   ],
+
+  /* ---------- small reactions when she taps Dara quickly ---------- */
+  daraReact: [
+    "Dara giggles.",
+    "Okay, okay, she's ticklish.",
+    "You found her favorite trick.",
+    "One more tap and she'll start a dance party."
+  ],
+
+  /* ---------- the projector in Her room: each tap shows the next line (replace with real lines from her favorite film) ---------- */
+  projectorLines: [
+    "The projector hums. Somewhere, a film she loves is starting.",
+    "Movie night: blankets, snacks, and a film she has seen twenty times.",
+    "She knows every line. I don't mind hearing them again."
+  ],
+
+  /* ---------- outfit: pick Dara's sweater and ribbon (the mirror in Her room, or the menu) ---------- */
+  outfit: {
+    title: "OUTFIT", sub: "Pick Dara's sweater and ribbon.", sweater: "SWEATER", ribbon: "RIBBON", done: "DONE",
+    sweaters: ["#d9c8ff", "#2a2a35", "#c0364b", "#b8f0d8", "#ffd1dc", "#ffd86b"],
+    ribbons:  ["#ff6b81", "#14141c", "#6f93c4", "#ffd86b", "#ffffff", "#b8f0d8"]
+  },
+
+  /* ---------- postcard shelf in Her room: she can write on them. Text is kept only in her own browser. ---------- */
+  postcards: {
+    title: "POSTCARDS",
+    hint: "Write anything on a card. It stays on this device only, and nobody else can see it.",
+    placeholder: "Dear me...",
+    save: "KEEP IT", close: "CLOSE",
+    saved: "Kept, on this device only.", empty: "Nothing written yet. That's okay."
+  },
 
   /* ---------- the hearts mini-game (arcade in the Game room) ---------- */
   catchGame: { title: "CATCH THE HEARTS", sub: "Tap the hearts as they fall. No timer, no rush.", count: "{n}/{total} caught", won: "You caught them all!" },

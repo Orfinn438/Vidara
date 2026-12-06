@@ -138,6 +138,7 @@
         <button class="menu-btn slim" id="mResume" type="button">RESUME</button>
         <button class="menu-btn slim" id="mSpeed" type="button"></button>
         <button class="menu-btn slim" id="mHints" type="button"></button>
+        <button class="menu-btn slim" id="mOutfit" type="button">OUTFIT</button>
         <button class="menu-btn slim" id="mSkip" type="button">SKIP AHEAD</button>
         <button class="menu-btn slim" id="mLeave" type="button">LEAVE</button>
       </div>
@@ -201,6 +202,28 @@
       <div id="catchField"></div>
       <p class="replystatus" id="catchCount"></p>
       <button class="menu-btn slim" id="catchClose" type="button">CLOSE</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="outfitOv" role="dialog" aria-label="Outfit">
+    <div class="menubox wide">
+      <h2 id="ofTitle"></h2>
+      <p class="minisub" id="ofSub"></p>
+      <p class="swlabel" id="ofL1"></p><div class="swrow" id="swSweater"></div>
+      <p class="swlabel" id="ofL2"></p><div class="swrow" id="swRibbon"></div>
+      <button class="menu-btn slim" id="ofClose" type="button"></button>
+    </div>
+  </div>
+
+  <div class="overlay" id="postOv" role="dialog" aria-label="Postcards">
+    <div class="menubox wide">
+      <h2 id="postTitle"></h2>
+      <p class="minisub" id="postHint"></p>
+      <div class="posttabs" id="postTabs"></div>
+      <textarea id="postText" rows="5" maxlength="400"></textarea>
+      <p class="replystatus" id="postStatus" role="status"></p>
+      <button class="menu-btn slim" id="postSave" type="button"></button>
+      <button class="menu-btn slim" id="postClose" type="button"></button>
     </div>
   </div>
 

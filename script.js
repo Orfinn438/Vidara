@@ -14,7 +14,7 @@ const contactOK = () => !!CFG.CONTACT_URL && !/example\.com/i.test(CFG.CONTACT_U
 
 let phase = "boot"; // boot | intro | hub | outro | promise | choice | transition | end
 let place = "bedroom";
-let save = { intro: false, found: [], stars: [], speed: "normal", hints: false };
+let save = { intro: false, found: [], stars: [], speed: "normal", hints: false, sweater: "", ribbon: "" };
 const found = new Set(), stars = new Set(), noteIdx = {};
 let lastAct = Date.now();
 
@@ -197,7 +197,7 @@ function setPlace(id) {
   $$(".sc", stage).forEach(s => s.classList.toggle("active", s.id === "sc-" + id));
   $("#photocard").hidden = true;
   lastAct = Date.now();
-  if (phase === "hub" || phase === "intro") Music.switchTo(id === "star" ? "star" : "main");
+  if (phase === "hub" || phase === "intro") Music.switchTo(id === "star" ? "star" : id === "her" ? "her" : "main");
 }
 
 /* ---------- toast ---------- */
@@ -356,7 +356,7 @@ function openPhoto(i) {
   openOv("photoOv");
 }
 
-const PLACE_COL = { bedroom: "#ffd1dc", spot: "#b8f0d8", game: "#d9c8ff", night: "#262a63", attic: "#e8c39e", meet: "#4a3b86", star: "#3a2f78" };
+const PLACE_COL = { bedroom: "#ffd1dc", spot: "#b8f0d8", game: "#d9c8ff", night: "#262a63", attic: "#e8c39e", meet: "#4a3b86", her: "#8b1e2d", star: "#3a2f78" };
 /* ---------- map ---------- */
 function openMap() {
   const list = $("#mapList"); list.innerHTML = "";
@@ -523,12 +523,75 @@ $("#replyClose").addEventListener("click", () => closeOv("replyOv"));
 $("#bookClose").addEventListener("click", () => closeOv("bookOv"));
 $("#replyBtn").addEventListener("click", openReply);
 
+/* ---------- Dara reacts when tapped quickly ---------- */
+let daraTaps = 0, daraLast = 0, projIdx = -1;
+function daraTap() {
+  const now = Date.now();
+  daraTaps = now - daraLast < 1800 ? daraTaps + 1 : 1; daraLast = now;
+  const names = ["hop", "wiggle", "spin", "bow"], r = names[(daraTaps - 1) % names.length];
+  const d = $(".sc.active .dara");
+  if (d && !reduce) { names.forEach(n => d.classList.remove("r-" + n)); void d.getBoundingClientRect(); d.classList.add("r-" + r); setTimeout(() => d.classList.remove("r-" + r), 1000); }
+  say(daraTaps >= 3 ? pick(CFG.daraReact || CFG.daraLines) : pick(CFG.daraLines), "");
+}
+
+/* ---------- outfit ---------- */
+function applyOutfit() {
+  if (save.sweater) stage.style.setProperty("--d-sweater", save.sweater); else stage.style.removeProperty("--d-sweater");
+  if (save.ribbon) stage.style.setProperty("--d-ribbon", save.ribbon); else stage.style.removeProperty("--d-ribbon");
+}
+function openOutfit() {
+  const O = CFG.outfit;
+  $("#ofTitle").textContent = O.title; $("#ofSub").textContent = O.sub; $("#ofL1").textContent = O.sweater; $("#ofL2").textContent = O.ribbon; $("#ofClose").textContent = O.done;
+  const build = (el, list, key) => {
+    el.innerHTML = "";
+    list.forEach(col => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "sw" + ((save[key] || list[0]) === col ? " on" : ""); b.style.background = col; b.setAttribute("aria-label", col);
+      b.addEventListener("click", () => { save[key] = col; writeSave(); applyOutfit(); build(el, list, key); });
+      el.appendChild(b);
+    });
+  };
+  build($("#swSweater"), O.sweaters, "sweater"); build($("#swRibbon"), O.ribbons, "ribbon");
+  openOv("outfitOv");
+}
+$("#ofClose").addEventListener("click", () => closeOv("outfitOv"));
+$("#mOutfit").addEventListener("click", () => { closeOv("menuOv"); if (phase === "hub") openOutfit(); });
+
+/* ---------- postcards (kept in this browser only) ---------- */
+const POST_KEY = "dara.exe.v2.post", POST_COL = ["#ffd1dc", "#fff3b0", "#b8e6ff"];
+let postCur = 0;
+const postLoad = () => { try { const a = JSON.parse(localStorage.getItem(POST_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+function postStore() {
+  const a = postLoad(); a[postCur] = $("#postText").value;
+  try { localStorage.setItem(POST_KEY, JSON.stringify(a)); } catch (e) {}
+  markPostcards();
+}
+function markPostcards() { const a = postLoad(); $$(".hs[data-type=postcard]", stage).forEach(el => el.classList.toggle("done", !!(a[+el.dataset.ref] || "").trim())); }
+function selectPost(i) {
+  postCur = i; const a = postLoad();
+  $$("#postTabs button").forEach((b, k) => b.classList.toggle("on", k === i));
+  const t = $("#postText"); t.value = a[i] || ""; t.style.background = POST_COL[i]; $("#postStatus").textContent = "";
+}
+function openPost(i) {
+  const P = CFG.postcards;
+  $("#postTitle").textContent = P.title; $("#postHint").textContent = P.hint; $("#postText").placeholder = P.placeholder;
+  $("#postSave").textContent = P.save; $("#postClose").textContent = P.close;
+  const tabs = $("#postTabs"); tabs.innerHTML = "";
+  POST_COL.forEach((c, k) => { const b = document.createElement("button"); b.type = "button"; b.style.background = c; b.textContent = k + 1; b.addEventListener("click", () => { postStore(); selectPost(k); }); tabs.appendChild(b); });
+  selectPost(i); openOv("postOv");
+}
+$("#postSave").addEventListener("click", () => { postStore(); $("#postStatus").textContent = $("#postText").value.trim() ? CFG.postcards.saved : CFG.postcards.empty; });
+$("#postClose").addEventListener("click", () => { postStore(); closeOv("postOv"); });
+
 /* ---------- hotspot actions ---------- */
 function useHotspot(el) {
   if (phase !== "hub" || anyOverlay()) return;
   lastAct = Date.now();
   const t = el.dataset.type, ref = el.dataset.ref;
-  if (t === "mem") return openMemory(ref);
+  if (t !== "dara") { el.classList.remove("poke"); void el.getBoundingClientRect(); el.classList.add("poke"); setTimeout(() => el.classList.remove("poke"), 600); }
+  if (t === "mem") {
+    if (el.querySelector(".peekcard")) { el.classList.add("out"); setTimeout(() => openMemory(ref), reduce ? 0 : 550); return; }
+    return openMemory(ref);
+  }
   if (t === "note") {
     const lines = CFG.notes[ref] || ["..."];
     el.classList.add("done");
@@ -554,7 +617,16 @@ function useHotspot(el) {
     const p = Music.pauseToggle();
     return say(p ? CFG.recordLines.paused : CFG.recordLines.resumed, "");
   }
-  if (t === "dara") return say(pick(CFG.daraLines), "");
+  if (t === "dara") return daraTap();
+  if (t === "outfit") return openOutfit();
+  if (t === "postcard") return openPost(+ref);
+  if (t === "projector") {
+    const on = !el.classList.contains("on");
+    el.classList.toggle("on", on);
+    const L = CFG.projectorLines || [];
+    projIdx = (projIdx + 1) % Math.max(1, L.length);
+    return say(L.length ? L[projIdx] : "", "");
+  }
   if (t === "tv") return openMini();
   if (t === "mailbox") return openReply();
   if (t === "thennow") return openTN();
@@ -730,6 +802,7 @@ async function begin(fresh) {
   await wipe(() => {
     setScreen("room");
     setHints(!!save.hints);
+    applyOutfit(); markPostcards();
     refreshMarks();
     if (save.intro && !fresh) enterHub(true); else startIntro();
   });

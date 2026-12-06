@@ -13,7 +13,9 @@ script.js      game logic
 assets/
   song.mp3        main song in the rooms (loops)       optional
   song_star.mp3   song in the secret Star room         optional
+  song_her.mp3    song in Her room                     optional
   song_after.mp3  song after CONTINUE and the endings  optional
+  film1.jpg film2.jpg  posters for her favorite film   optional
   place.jpg       photo of the place you met           optional
   us.jpg          photo of you two, credits screen     optional
   yes.png  no.png  talk.png  later.png             ending pictures, optional
@@ -48,6 +50,14 @@ Open `config.js`. Keep the quotes and commas as they are.
 - `notes`: the small texts for her favorite things (phone, snack, black hoodie, anime poster) and for the objects in "Where we met".
 - `posterImage`: optional picture for the anime poster.
 - At night (or sunset) the Our spot scene changes with the visitor's local time, and tapping the bedroom window cycles it.
+
+## Her room, outfit, postcards, secrets
+
+- **Her room** (black and red, soft toys on the ceiling, anime poster, projector, record player) plays `assets/song_her.mp3`. The mirror there opens the outfit picker (also in the menu).
+- **Postcards** on the shelf in Her room: she can write on them. The text stays in her own browser only.
+- **Projector:** `projectorLines` in `config.js` (replace with lines from her favorite film). Film posters: `filmPosters`.
+- **Secret card under the TV** in the Game room shows the date (`card_date` in `config.js`).
+- Tapping Dara quickly makes her hop, wiggle, spin and bow.
 
 ## Controls
 

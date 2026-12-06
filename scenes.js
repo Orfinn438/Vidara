@@ -28,15 +28,15 @@ const DARA = `<g transform="translate(200 0)">
     <ellipse cx="-11" cy="431" rx="15" ry="6.5" fill="#ff6b81" ${st(2.2)}/>
     <ellipse cx="11" cy="431" rx="15" ry="6.5" fill="#ff6b81" ${st(2.2)}/>
     <rect x="-7" y="284" width="14" height="18" fill="#ffe3d0" ${st(2.2)}/>
-    <path d="M-30 300Q0 291 30 300L47 404Q0 417-47 404Z" fill="#d9c8ff" ${st()}/>
+    <path d="M-30 300Q0 291 30 300L47 404Q0 417-47 404Z" style="fill:var(--d-sweater,#d9c8ff)" ${st()}/>
     <path d="M-45 396Q0 409 45 396" fill="none" stroke="#fff8ee" stroke-width="3" stroke-dasharray="6 5"/>
     <path d="M-14 296L0 310L14 296Q0 291-14 296Z" fill="#fff8ee" ${st(2)}/>
-    <path d="M0 308L-12 301V315ZM0 308L12 301V315Z" fill="#ff6b81" ${st(2)}/>
-    <circle cx="0" cy="308" r="3.4" fill="#ff6b81" ${st(2)}/>
+    <path d="M0 308L-12 301V315ZM0 308L12 301V315Z" style="fill:var(--d-ribbon,#ff6b81)" ${st(2)}/>
+    <circle cx="0" cy="308" r="3.4" style="fill:var(--d-ribbon,#ff6b81)" ${st(2)}/>
     <path d="M-30 306C-45 318-49 340-45 356" stroke="${P}" stroke-width="15" stroke-linecap="round" fill="none"/>
-    <path d="M-30 306C-45 318-49 340-45 356" stroke="#d9c8ff" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <path d="M-30 306C-45 318-49 340-45 356" style="stroke:var(--d-sweater,#d9c8ff)" stroke-width="10" stroke-linecap="round" fill="none"/>
     <path d="M30 306C45 318 49 340 45 356" stroke="${P}" stroke-width="15" stroke-linecap="round" fill="none"/>
-    <path d="M30 306C45 318 49 340 45 356" stroke="#d9c8ff" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <path d="M30 306C45 318 49 340 45 356" style="stroke:var(--d-sweater,#d9c8ff)" stroke-width="10" stroke-linecap="round" fill="none"/>
     <circle cx="-45" cy="360" r="6.5" fill="#ffe3d0" ${st(2.2)}/>
     <circle cx="45" cy="360" r="6.5" fill="#ffe3d0" ${st(2.2)}/>
     <circle cx="0" cy="252" r="38" fill="#ffe3d0" ${st()}/>
@@ -51,7 +51,7 @@ const DARA = `<g transform="translate(200 0)">
     <ellipse cx="-25" cy="268" rx="6.5" ry="3.6" fill="#ff6b81" opacity=".4"/>
     <ellipse cx="25" cy="268" rx="6.5" ry="3.6" fill="#ff6b81" opacity=".4"/>
     <path d="M-5 271Q0 276.5 5 271" fill="none" stroke="${P}" stroke-width="2" stroke-linecap="round"/>
-    <g transform="rotate(-22 27 234)"><rect x="17" y="231" width="20" height="7" rx="3.5" fill="#ff6b81" ${st(1.8)}/><circle cx="33" cy="234.5" r="2.4" fill="#ffd86b" ${st(1.2)}/></g>
+    <g transform="rotate(-22 27 234)"><rect x="17" y="231" width="20" height="7" rx="3.5" style="fill:var(--d-ribbon,#ff6b81)" ${st(1.8)}/><circle cx="33" cy="234.5" r="2.4" fill="#ffd86b" ${st(1.2)}/></g>
   </g></g>`;
 
 /* a small memory card pinned to the wall (text lives in config.js: card_<place>) */
@@ -234,6 +234,8 @@ function game(cfg) {
   ${DARA}
   ${pad(88, 446, "#ff6b81")}${pad(262, 446, "#b8f0d8")}
   ${hs("tv", "tv", "tv", "TV", [112, 64, 176, 132])}
+  ${hs("tvcard", "mem", "card_date", "Something under the TV", [104, 226, 44, 56],
+     `<g class="peekcard"><g transform="translate(126 236) rotate(-7)"><rect x="-13" y="-4" width="26" height="34" rx="2" fill="#fff8ee" ${st(2)}/><path d="M-7 8h14M-7 14h14" stroke="${P}" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/><path d="M0 26l-4-4c-2-2 0-4 2-3c1 .3 2 1 2 2c0-1 1-1.700 2-2c2-1 4 1 2 3z" fill="#ff6b81" ${st(1)}/></g></g>`)}
   ${hs("arcade", "catch", "arcade", "Arcade machine", [324, 104, 66, 230])}
   ${hs("bag1", "note", "bag1", "Mint beanbag", [24, 366, 100, 80])}
   ${hs("bag2", "note", "bag2", "Coral beanbag", [274, 372, 100, 76])}
@@ -286,9 +288,6 @@ function night(cfg) {
   ${hs("nlamp", "note", "nightlamp", "Desk lamp", [356, 250, 32, 52])}
   ${star("star-night", "s_night", 270, 170)}
   ${card("night", 340, 112)}
-  ${hs("poster", "note", "poster", "Poster", [18, 148, 62, 88],
-     `<g transform="translate(49 190)"><rect x="-28" y="-40" width="56" height="80" fill="#14141c" ${st(2)}/><circle cx="0" cy="-4" r="18" fill="#2a2a38"/><path d="M-28 24Q0-8 28 24V40H-28Z" fill="#0b0b12"/><path d="M-28 22H28" stroke="#c0364b" stroke-width="2"/><text x="0" y="-26" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="5" fill="#e8e0f0">ERGO</text><text x="0" y="-19" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="5" fill="#e8e0f0">PROXY</text>` +
-     (cfg.posterImage ? `<image href="${cfg.posterImage}" x="-26" y="-38" width="52" height="76" preserveAspectRatio="xMidYMid slice"/>` : "") + `</g>`)}
   ${hs("hoodie", "note", "hoodie", "Black hoodie", [346, 160, 50, 80],
      `<g transform="translate(372 164)"><path d="M0 0V8" stroke="${P}" stroke-width="3"/><path d="M-10 8L0 4L10 8L24 20L18 28L10 24V64H-10V24L-18 28L-24 20Z" fill="#1c1c26" ${st(2)}/><path d="M-6 8Q0 18 6 8" fill="none" stroke="#3a3a4c" stroke-width="2"/></g>`)}
   ${daraHS()}`;
@@ -419,6 +418,59 @@ function meet(cfg) {
   ${card("job", 344, 178)}`;
 }
 
-const R = { bedroom, spot, game, night, attic, meet, starroom };
-return { order: ["bedroom", "spot", "game", "night", "attic", "meet", "star"], render: (id, cfg) => (R[id] || R.starroom)(cfg) };
+/* ---------- her room: black walls, red light, a ceiling of soft toys ---------- */
+function herroom(cfg) {
+  const R = "#c0364b", K = "#17141f";
+  const toy = (id, ref, label, x, y, art) => `<path d="M${x} -2V${y - 22}" stroke="#7a6684" stroke-width="2"/>` + hs(id, "note", ref, label, [x - 24, y - 24, 48, 52], `<g transform="translate(${x} ${y})">${art}</g>`);
+  const lights = [...Array(9)].map((_, i) => `<circle class="tw" style="animation-delay:${(i % 4) * .4}s" cx="${16 + i * 46}" cy="${22 + Math.sin(i) * 10}" r="3.4" fill="${i % 2 ? "#ff6b81" : "#ffd86b"}"/>`).join("");
+  const card = (x, y, c, n) => hs("pc" + n, "postcard", String(n), "A postcard", [x - 3, y - 2, 34, 28],
+    `<g transform="translate(${x} ${y}) rotate(${n === 1 ? -4 : n === 0 ? 5 : -2})"><rect width="30" height="22" rx="2" fill="${c}" ${st(1.8)}/><rect x="19" y="3" width="8" height="8" fill="#fff8ee" ${st(1)}/><path d="M4 13h13M4 17h10" stroke="${P}" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></g>`);
+  return `
+  <defs>
+    <pattern id="hr-wall" width="38" height="38" patternUnits="userSpaceOnUse"><rect width="38" height="38" fill="${K}"/><path d="M0 0V38" stroke="#251a2c" stroke-width="3"/></pattern>
+    <radialGradient id="hr-glow"><stop offset="0" stop-color="#ff4a62" stop-opacity=".55"/><stop offset="1" stop-color="#ff4a62" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hr-beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd8d8" stop-opacity=".7"/><stop offset="1" stop-color="#ffd8d8" stop-opacity=".12"/></linearGradient>
+  </defs>
+  <rect x="-800" y="-800" width="2000" height="1134" fill="url(#hr-wall)"/>
+  <rect x="-800" y="-800" width="2000" height="798" fill="#0e0c14"/>
+  <rect x="-20" y="-14" width="440" height="12" fill="#4a1f2c" ${st(2)}/><rect x="-20" y="-30" width="440" height="8" fill="#2a1a2e"/>
+  <circle cx="200" cy="230" r="230" fill="url(#hr-glow)"/>
+  <path d="M-20 22Q100 52 200 24T420 24" fill="none" stroke="#7a6684" stroke-width="2"/>${lights}
+  ${toy("toybear", "toybear", "A hanging bear", 62, 40, `<circle cx="-12" cy="-14" r="7" fill="#b78f6e" ${st(2)}/><circle cx="12" cy="-14" r="7" fill="#b78f6e" ${st(2)}/><circle r="16" cy="0" fill="#b78f6e" ${st(2.4)}/><circle cx="-6" cy="-2" r="2" fill="${P}"/><circle cx="6" cy="-2" r="2" fill="${P}"/><ellipse cy="6" rx="6" ry="4" fill="#e8c9a8"/>`)}
+  ${toy("toybunny", "toybunny", "A hanging bunny", 170, 96, `<ellipse cx="-7" cy="-24" rx="5" ry="14" fill="#fff8ee" ${st(2)}/><ellipse cx="7" cy="-24" rx="5" ry="14" fill="#fff8ee" ${st(2)}/><circle r="15" fill="#fff8ee" ${st(2.4)}/><circle cx="-5" cy="-2" r="2" fill="${P}"/><circle cx="5" cy="-2" r="2" fill="${P}"/><circle cy="4" r="2" fill="#ff9db0"/>`)}
+  ${toy("toycat", "toycat", "A hanging black cat", 252, 66, `<path d="M-15 -8L-12 -24L-2 -14ZM15 -8L12 -24L2 -14Z" fill="#26222f" ${st(2)}/><circle r="16" fill="#26222f" ${st(2.4)}/><circle cx="-6" cy="-2" r="3" fill="${R}"/><circle cx="6" cy="-2" r="3" fill="${R}"/><path d="M-2 5H2" stroke="#ff9db0" stroke-width="2" stroke-linecap="round"/>`)}
+  ${toy("toystar", "toystar", "A hanging star", 340, 104, `<polygon points="0,-18 5,-6 18,-5 8,3 11,16 0,9 -11,16 -8,3 -18,-5 -5,-6" fill="#ffd86b" ${st(2.2)}/>`)}
+  ${toy("toyheart", "toyheart", "A hanging heart", 204, 22, `<path d="M0 14L-14 0C-22-8-12-20 0-10C12-20 22-8 14 0Z" fill="${R}" ${st(2.2)}/>`)}
+  ${hs("poster", "note", "poster", "Poster", [10, 74, 90, 146],
+     `<g transform="translate(55 146)"><rect x="-42" y="-70" width="84" height="140" fill="#0d0d14" ${st(2.5)}/><circle cx="0" cy="-8" r="30" fill="#252533"/><path d="M-42 34Q0-22 42 34V70H-42Z" fill="#06060b"/><path d="M-42 30H42" stroke="${R}" stroke-width="2.5"/><path d="M-22 4V-2M0 6V-6M18 2V-4" stroke="#3a3a4c" stroke-width="3"/>` +
+     `<text x="0" y="-48" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="8" fill="#e8e0f0">ERGO</text><text x="0" y="-36" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="8" fill="#e8e0f0">PROXY</text>` +
+     (cfg.posterImage ? `<image href="${cfg.posterImage}" x="-40" y="-68" width="80" height="136" preserveAspectRatio="xMidYMid slice"/>` : "") + `</g>`)}
+  ${hs("mirror", "outfit", "mirror", "Mirror", [106, 66, 40, 128],
+     `<g transform="translate(126 130)"><ellipse rx="19" ry="62" fill="#3a2a40" ${st(2.5)}/><ellipse rx="14" ry="56" fill="#cfe1f0"/><path d="M-8 -30Q-3 -40 6 -42M-6 -18Q-2 -24 4 -26" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/></g>`)}
+  ${hs("herroom", "mem", "herroom", "A wooden sign", [160, 120, 80, 42],
+     `<g transform="translate(200 142)"><path d="M-14-18V-6M14-18V-6" stroke="#7a6684" stroke-width="2"/><rect x="-36" y="-8" width="72" height="26" rx="4" fill="#4a1f2c" ${st(2)}/><text x="0" y="9" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="7" fill="#ffd1dc">HER ROOM</text></g>`)}
+  <rect x="270" y="150" width="124" height="7" rx="3" fill="#4a1f2c" ${st(2)}/>
+  ${card(284, 128, "#ffd1dc", 0)}${card(322, 128, "#fff3b0", 1)}${card(358, 128, "#b8e6ff", 2)}
+  <polygon class="beam" points="342,378 292,262 394,262" fill="url(#hr-beam)"/>
+  <rect x="290" y="186" width="104" height="80" rx="3" fill="#e9e1ee" ${st(2.2)}/>
+  <rect x="296" y="192" width="92" height="68" fill="#f7f1fb"/>
+  ${(cfg.filmPosters && cfg.filmPosters[0] && cfg.filmPosters[0].src) ? `<image href="${cfg.filmPosters[0].src}" x="296" y="192" width="92" height="68" preserveAspectRatio="xMidYMid slice"/>` : `<circle cx="342" cy="226" r="16" fill="none" stroke="#c0b3cc" stroke-width="3"/><circle cx="342" cy="226" r="4" fill="#c0b3cc"/>`}
+  <rect x="-800" y="334" width="2000" height="12" fill="#4a1f2c" ${st(2)}/>
+  ${floor(346, "#2a2030", [376, 410, 450, 500])}
+  <ellipse cx="200" cy="438" rx="104" ry="15" fill="#5a1622" ${st(2.4)}/><ellipse cx="200" cy="438" rx="78" ry="10" fill="none" stroke="#ff9db0" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 5"/>
+  <rect x="-24" y="238" width="34" height="112" rx="9" fill="#2a2230" ${st()}/>
+  <rect x="-24" y="302" width="164" height="38" rx="9" fill="#3a3040" ${st()}/><rect x="-8" y="338" width="10" height="26" rx="3" fill="#1c1824" ${st()}/><rect x="124" y="338" width="10" height="26" rx="3" fill="#1c1824" ${st()}/>
+  <rect x="2" y="278" width="52" height="28" rx="13" fill="#17141f" ${st()}/><rect x="56" y="282" width="40" height="24" rx="12" fill="${R}" ${st()}/>
+  <path d="M-24 298H122a10 10 0 0 1 10 10V334H-24Z" fill="#8b1e2d" ${st()}/><path d="M-24 314H132" stroke="${P}" stroke-opacity=".4" stroke-width="2" stroke-dasharray="6 5"/>
+  ${hs("herbed", "note", "herbed", "Bed", [-24, 270, 166, 96])}
+  ${hs("projector", "projector", "projector", "Projector", [334, 354, 62, 88],
+     `<rect x="342" y="400" width="46" height="38" rx="5" fill="#2a1a2e" ${st(2.2)}/><rect x="336" y="364" width="56" height="34" rx="6" fill="#d9d2e0" ${st(2.4)}/><circle cx="346" cy="378" r="8" fill="#17141f" ${st(2)}/><circle cx="346" cy="378" r="4" fill="${R}"/><rect x="368" y="370" width="16" height="6" rx="3" fill="#8f86a0"/>`)}
+  ${hs("herrecord", "record", "record", "Record player", [236, 394, 66, 46],
+     `<g transform="translate(240 400)"><rect width="58" height="34" rx="6" fill="#2a2230" ${st()}/><circle cx="24" cy="17" r="12" fill="#0b0b12" ${st(2)}/><circle cx="24" cy="17" r="4" fill="${R}"/><path d="M42 6L50 20" stroke="#d9d2e0" stroke-width="3" stroke-linecap="round"/></g>`)}
+  ${DARA}
+  ${daraHS()}`;
+}
+
+const R = { bedroom, spot, game, night, attic, meet, her: herroom, star: starroom };
+return { order: ["bedroom", "spot", "game", "night", "attic", "meet", "her", "star"], render: (id, cfg) => (R[id] || R.starroom)(cfg) };
 })();
