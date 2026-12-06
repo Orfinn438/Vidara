@@ -189,7 +189,6 @@ function spot() {
   <rect x="264" y="436" width="40" height="26" rx="4" fill="#e0a877" ${st()}/><path d="M268 436Q284 410 300 436" fill="none" ${st()}/>
   <g stroke="#5fb987" stroke-width="3" stroke-linecap="round"><path d="M348 420V392M362 424V384M376 420V398"/></g>
   <circle cx="348" cy="388" r="8" fill="#ff6b81" ${st(2)}/><circle cx="362" cy="380" r="8" fill="#ffd86b" ${st(2)}/><circle cx="376" cy="394" r="8" fill="#d9c8ff" ${st(2)}/>
-  ${DARA}
   ${hs("tree", "mem", "tree", "The tree", [8, 160, 112, 184])}
   ${hs("sun", "mem", "sunset", "Sunset", [250, 206, 100, 96])}
   ${hs("blanket", "mem", "grass", "Picnic blanket", [80, 424, 240, 46])}
@@ -197,8 +196,18 @@ function spot() {
   ${hs("flowers", "note", "flowers", "Flowers", [338, 372, 48, 52])}
   ${hs("birds", "note", "birds", "Birds", [132, 66, 90, 44])}
   ${star("star-spot", "s_spot", 300, 24)}
+  ${hs("spotcouple", "note", "spotcouple", "Two people on the grass", [108, 360, 122, 100],
+     person(146, "", "#d9c8ff", true, 3, 100) + person(202, "", "#6f93c4", false, -3, 100))}
+  ${hs("spotkinder", "note", "spotkinder", "A chocolate egg", [100, 452, 40, 40],
+     `<g transform="translate(120 468)"><ellipse cx="9" cy="6" rx="8" ry="9" fill="#ffd86b" ${st(1.8)}/><path d="M9 1l1.500 3l3 .4l-2.300 2l.7 3l-2.900-1.700l-2.900 1.700l.7-3l-2.300-2l3-.4Z" fill="#ff6b81" stroke="${P}" stroke-width=".8"/><ellipse cx="-4" cy="2" rx="11" ry="14" fill="#8a5a3c" ${st(2)}/><path d="M-14 4q3-5 6 0q3 5 6 0q3-5 6 0" fill="none" stroke="#fff8ee" stroke-width="3"/></g>`)}
+  ${hs("spotcola", "note", "spotcola", "A can of cola zero", [142, 446, 34, 48],
+     `<g transform="translate(160 448)"><rect x="-8" y="2" width="16" height="30" rx="3.500" fill="#1d1d24" ${st(2)}/><rect x="-8" y="2" width="16" height="5" rx="2" fill="#c9ced8"/><rect x="-8" y="16" width="16" height="4" fill="#c0364b"/><text x="0" y="14" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="3.500" fill="#fff8ee">ZERO</text><text x="0" y="28" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="3" fill="#c9ced8">COLA</text></g>`)}
+  ${hs("spotcigs", "note", "spotcigs", "A pack of Sobranie", [186, 454, 44, 36],
+     `<g transform="translate(192 462) rotate(-6)"><rect x="0" y="0" width="34" height="22" rx="2.500" fill="#17141f" ${st(2)}/><rect x="0" y="6" width="34" height="5" fill="#d8b04a"/><text x="17" y="17" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="3.400" fill="#e8d9a8">SOBRANIE</text><path d="M-7 5h5" stroke="#fff8ee" stroke-width="3" stroke-linecap="round"/></g>`)}
+  ${hs("spotcrackers", "note", "spotcrackers", "Crackers", [238, 446, 40, 46],
+     `<g transform="translate(258 450)"><path d="M-8 6V-4M-3 6V-8M3 6V-5M8 6V-7" stroke="#e0a877" stroke-width="3" stroke-linecap="round"/><path d="M-12 4H12L10 28H-10Z" fill="#ffd86b" ${st(2)}/><path d="M-12 4l3-4l3 4l3-4l3 4l3-4l3 4l3-4l3 4" fill="#ffd86b" ${st(2)}/><rect x="-8" y="13" width="16" height="9" rx="3" fill="#ff6b81" ${st(1.5)}/></g>`)}
   <g class="ffs"><circle class="ff" style="animation-delay:0s" cx="40" cy="300" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:0.6s" cx="120" cy="350" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:1.2s" cx="200" cy="320" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:0.3s" cx="260" cy="380" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:1.8s" cx="330" cy="330" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:2.2s" cx="90" cy="410" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:0.9s" cx="310" cy="300" r="2.6" fill="#fff3a0"/><circle class="ff" style="animation-delay:1.5s" cx="180" cy="260" r="2.6" fill="#fff3a0"/></g>
-  ${daraHS()}`;
+  `;
 }
 
 /* ---------- 3. game room ---------- */
@@ -375,15 +384,20 @@ function starroom() {
   ${daraHS()}`;
 }
 
+/* two seated people, seen from behind (used in "Where we met" and "Our spot") */
+const person = (cx, hair, top, long, lean, dy = 0) => {
+  const fillTop = top === "#d9c8ff" ? 'style="fill:var(--d-sweater,#d9c8ff)"' : `fill="${top}"`;
+  return `<g transform="translate(${cx} ${dy}) rotate(${lean} 0 330)">
+    <rect x="-22" y="298" width="44" height="58" rx="16" ${fillTop} ${st()}/>
+    <circle cx="0" cy="272" r="22" fill="#ffe3d0" ${st()}/>
+    ${long ? `<path d="M-24 270C-26 244 26 244 24 270L28 322Q0 332-28 322Z" fill="#1a1426" ${st()}/>` : `<path d="M-22 270C-24 246 24 246 22 270C12 262-12 262-22 270Z" fill="#1a1426" ${st()}/>`}</g>`;
+};
+
 /* ---------- the place where it started (real photo goes on the shop sign) ---------- */
 function meet(cfg) {
   const pp = cfg.placePhoto || {};
   const bl = [[-60,150,46,190],[-6,110,56,230],[300,90,40,250],[350,140,70,200]].map(([x,y,w,h],i)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${i%2?"#2a2552":"#342d63"}"/>` + [0,1,2,3,4].map(r=>`<rect x="${x+8}" y="${y+14+r*30}" width="9" height="12" fill="${(r+i)%3?"#ffd86b":"#4a4380"}"/><rect x="${x+w-18}" y="${y+14+r*30}" width="9" height="12" fill="${(r+i)%2?"#4a4380":"#ffd86b"}"/>`).join("")).join("");
   const tws = [...Array(16)].map((_,i)=>`<circle class="tw" style="animation-delay:${(i%6)*.4}s" cx="${(i*83)%400}" cy="${-30+(i*47)%150}" r="${i%3?1.3:2}" fill="#fff3c4"/>`).join("");
-  const person = (cx, hair, top, long, lean) => `<g transform="translate(${cx} 0) rotate(${lean} 0 330)">
-    <rect x="-22" y="298" width="44" height="58" rx="16" fill="${top}" ${st()}/>
-    <circle cx="0" cy="272" r="22" fill="#ffe3d0" ${st()}/>
-    ${long ? `<path d="M-24 270C-26 244 26 244 24 270L28 322Q0 332-28 322Z" fill="#1a1426" ${st()}/>` : `<path d="M-22 270C-24 246 24 246 22 270C12 262-12 262-22 270Z" fill="#1a1426" ${st()}/>`}</g>`;
   return `
   <defs>
     <linearGradient id="mt-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171a45"/><stop offset=".55" stop-color="#4a3b86"/><stop offset="1" stop-color="#e49aa8"/></linearGradient>

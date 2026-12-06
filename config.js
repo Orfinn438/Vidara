@@ -153,6 +153,11 @@ window.DARA_CONFIG = {
     toystar:   ["A little star plush. Not the real kind, but just as hard to catch."],
     toyheart:  ["A red heart, right above where Dara stands."],
     herbed:    ["A bed with a black blanket and a red pillow. Cozy is an understatement."],
+    spotcouple:  ["Two people on the grass, sitting closer than the blanket needed.", "That's the picture I'd keep, if I could only keep one."],
+    spotkinder:  ["A Kinder Surprise. I never cared about the toy. I just liked watching you open it."],
+    spotcola:    ["A can of Cola Zero. Somehow it was always the one we both reached for."],
+    spotcigs:    ["A pack of Sobranie. A habit I'm not proud of, but it's part of those evenings."],
+    spotcrackers:["Crackers. Always open, never finished, always somewhere between us."],
     moon:      ["The moon doesn't take sides. It just keeps the sky company.", "It's a good thing to look at when you can't sleep."]
   },
   windowLines: {
