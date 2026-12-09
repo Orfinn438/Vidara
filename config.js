@@ -5,6 +5,11 @@ window.DARA_CONFIG = {
 
   /* The "tell me" / "say hi" buttons in the endings open this link (a chat, "mailto:you@example.org", ...).
      While it is empty or still contains "example.com", those buttons stay hidden. */
+  /* Optional visit counter (GoatCounter: free, no cookies, nothing personal is stored).
+     Make a free account at goatcounter.com, pick a code (e.g. "denno-dara"), and write that code here.
+     It counts two things: the page being opened, and the PRESS START button. It never records what anyone chooses. */
+  COUNTER_CODE: "",
+
   CONTACT_URL: "https://t.me/Orfinn0",
 
   NEED_MEMORIES: 12,          // memories she has to open before CONTINUE appears (she can also use "skip ahead" in the menu)

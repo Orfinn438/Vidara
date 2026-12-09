@@ -797,6 +797,7 @@ async function begin(fresh) {
   if (phase !== "boot") return;
   phase = "transition";
   if (fresh) clearSave();
+  countEvent("pressed-start");
   Music.start();
   $("#startBtn").blur();
   await wipe(() => {
@@ -874,6 +875,15 @@ setInterval(() => {
   wrap.classList.add("hint-flash");
   setTimeout(() => wrap.classList.remove("hint-flash"), 3000);
 }, 1000);
+
+/* ---------- optional visit counter (GoatCounter, anonymous, no cookies; off unless COUNTER_CODE is set) ---------- */
+if (CFG.COUNTER_CODE && /^[a-z0-9-]+$/i.test(CFG.COUNTER_CODE)) {
+  const gc = document.createElement("script");
+  gc.async = true; gc.src = "https://gc.zgo.at/count.js";
+  gc.dataset.goatcounter = "https://" + CFG.COUNTER_CODE + ".goatcounter.com/count";
+  document.head.appendChild(gc);
+}
+const countEvent = name => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {} };
 
 /* ---------- go ---------- */
 loadSave();
