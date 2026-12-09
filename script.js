@@ -787,6 +787,23 @@ $("#creditsBtn").addEventListener("click", () => {
 });
 $("#creditsClose").addEventListener("click", () => closeOv("creditsOv"));
 
+/* ---------- the "days I have been waiting" pop-up (once, the first time she starts from zero) ---------- */
+const WAIT_KEY = "dara.exe.v2.wait";
+function waitDays() {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(CFG.WAIT_START || ""); if (!m) return null;
+  const now = new Date();
+  return Math.max(0, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 864e5));
+}
+const waitSeen = () => { try { return !!localStorage.getItem(WAIT_KEY); } catch (e) { return false; } };
+function openWait(after) {
+  const W = CFG.waitPopup, n = waitDays();
+  $("#waitBefore").textContent = W.before; $("#waitN").textContent = n;
+  $("#waitUnit").textContent = n === 1 ? W.unitOne : W.unitMany;
+  $("#waitAfter").textContent = W.after; $("#waitOk").textContent = W.button;
+  openOv("waitOv");
+  $("#waitOk").onclick = () => { try { localStorage.setItem(WAIT_KEY, String(Date.now())); } catch (e) {} closeOv("waitOv"); after(); };
+}
+
 /* ---------- boot ---------- */
 function prepBoot() {
   const has = save.intro;
@@ -805,7 +822,9 @@ async function begin(fresh) {
     setHints(!!save.hints);
     applyOutfit(); markPostcards();
     refreshMarks();
-    if (save.intro && !fresh) enterHub(true); else startIntro();
+    if (save.intro && !fresh) enterHub(true);
+    else if (!waitSeen() && waitDays() !== null && CFG.waitPopup) openWait(startIntro);
+    else startIntro();
   });
 }
 $("#startBtn").addEventListener("click", () => begin(false));

@@ -24,6 +24,16 @@ window.DARA_CONFIG = {
     outro: "assets/song_after.mp3"
   },
 
+  /* The big pop-up the first time she starts a new game from zero (shown once on her device).
+     The number of days counts up by one every day. Day 0 is WAIT_START (2026-12-04 makes 2026-12-10 "6 days"). */
+  WAIT_START: "2026-12-04",
+  waitPopup: {
+    before: "I've been waiting for you to open this game for",
+    unitOne: "day", unitMany: "days",
+    after: "Every room in here was made with you in mind. There's no deadline, so take all the time you want.",
+    button: "OK"
+  },
+
   /* ---------- the story ---------- */
   intro: [
     { save: "SAVE 01 — Hi, Dara.",
