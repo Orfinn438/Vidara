@@ -8,7 +8,7 @@ window.DARA_CONFIG = {
   /* Optional visit counter (GoatCounter: free, no cookies, nothing personal is stored).
      Make a free account at goatcounter.com, pick a code (e.g. "denno-dara"), and write that code here.
      It counts two things: the page being opened, and the PRESS START button. It never records what anyone chooses. */
-  COUNTER_CODE: "",
+  COUNTER_CODE: "denno-dara",
 
   CONTACT_URL: "https://t.me/Orfinn0",
 
