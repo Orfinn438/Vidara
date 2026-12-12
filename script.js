@@ -214,23 +214,76 @@ function setSave(t) {
   savelabel.textContent = t || ""; savelabel.style.visibility = t ? "visible" : "hidden";
   savelabel.classList.remove("pop"); void savelabel.offsetWidth; savelabel.classList.add("pop");
 }
+/* floating letters: they drift in, hang and bob, then hop and pour down when the line is done */
+const rr = (a, b) => a + Math.random() * (b - a);
+let crumbler = null;
+function buildLetters(el, text, step) {
+  el.textContent = ""; const chars = []; let d = 0;
+  const words = text.split(" ");
+  words.forEach((word, wi) => {
+    const w = document.createElement("span"); w.className = "lw";
+    [...word].forEach(ch => {
+      const s = document.createElement("span"); s.className = "lc"; s.textContent = ch;
+      s.style.setProperty("--x", rr(-40, 40) + "px"); s.style.setProperty("--y", rr(-30, 30) + "px");
+      s.style.setProperty("--r", rr(-25, 25) + "deg"); s.style.setProperty("--b", rr(-3, 3) + "px");
+      s.style.animationDelay = d + "ms," + rr(0, 2000) + "ms"; d += step;
+      w.appendChild(s); chars.push(s);
+    });
+    el.appendChild(w);
+    if (wi < words.length - 1) el.appendChild(document.createTextNode(" "));
+  });
+  return { chars, total: d };
+}
 function typeInto(el, text, done) {
   if (typer) typer.cancel();
-  const speed = SPEEDS[save.speed] || 26;
-  el.textContent = "";
-  const a = document.createElement("span"), b = document.createElement("span");
-  b.style.visibility = "hidden"; b.textContent = text; el.append(a, b);
-  let i = 0, timer = null, finished = false;
-  const end = () => { if (finished) return; finished = true; clearTimeout(timer); a.textContent = text; b.textContent = ""; typer = null; if (done) done(); };
-  typer = { finish: end, cancel() { finished = true; clearTimeout(timer); typer = null; } };
-  if (reduce) { end(); return; }
-  const tick = () => {
-    i++; a.textContent = text.slice(0, i); b.textContent = text.slice(i);
-    if (i >= text.length) return end();
-    const ch = text[i - 1];
-    timer = setTimeout(tick, /[.!?]/.test(ch) ? speed * 7 : /[,;:]/.test(ch) ? speed * 3 : speed);
+  if (crumbler) crumbler.cancel();
+  const base = { slow: 55, normal: 32, fast: 14 }[save.speed] || 32;
+  const step = Math.min(base, 1800 / Math.max(1, [...text].length));
+  const { chars, total } = buildLetters(el, text, step);
+  let finished = false, timer = null;
+  const settle = () => chars.forEach(c => { c.classList.remove("in"); c.classList.add("on"); c.style.animationDelay = rr(0, 2000) + "ms"; });
+  typer = {
+    finish() { if (finished) return; finished = true; clearTimeout(timer); settle(); typer = null; if (done) done(); },
+    cancel() { finished = true; clearTimeout(timer); typer = null; }
   };
-  timer = setTimeout(tick, speed);
+  if (reduce) { typer.finish(); return; }
+  requestAnimationFrame(() => chars.forEach(c => c.classList.add("in")));
+  timer = setTimeout(() => { if (finished) return; finished = true; typer = null; if (done) done(); }, total + 500);
+}
+function dustAt(x, y) {
+  const d = document.createElement("i"); d.className = "ldust";
+  d.style.left = x + "px"; d.style.top = y + "px"; document.body.appendChild(d);
+  setTimeout(() => d.remove(), 700);
+}
+function crumble(el, cb) {
+  if (crumbler) crumbler.cancel();
+  const chars = [...el.querySelectorAll(".lc")];
+  if (!chars.length || reduce) { if (cb) cb(); return; }
+  const box = el.closest(".dbox"); if (box) box.classList.add("crumbling");
+  const STEP = Math.min(28, 700 / chars.length);
+  const items = chars.map((c, k) => {
+    c.classList.remove("in", "on"); c.style.animation = "none"; c.style.opacity = 1; c.style.transform = "none"; c.style.filter = "none";
+    return { c, delay: k * STEP, t: 0, x: 0, y: 0, vx: (Math.random() < .5 ? -1 : 1) * rr(.8, 3.6), vy: rr(-6.5, -3.5), rot: 0, vr: rr(-8, 8), rx: 0, vrx: rr(-5, 5), done: false };
+  });
+  let raf = 0, over = false, finished = 0, last = performance.now();
+  const stop = () => { if (over) return; over = true; cancelAnimationFrame(raf); crumbler = null; if (box) box.classList.remove("crumbling"); chars.forEach(c => c.style.opacity = 0); };
+  crumbler = { skip() { if (over) return; stop(); if (cb) cb(); }, cancel() { stop(); } };
+  const LIMIT = 300;
+  const step = now => {
+    if (over) return;
+    const dt = Math.min(40, now - last) / 16.7; last = now;
+    items.forEach(o => {
+      if (o.done) return;
+      o.t += dt * 16.7; if (o.t < o.delay) return;
+      o.vy += .6 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.vr * dt; o.rx += o.vrx * dt;
+      o.c.style.transform = "translate(" + o.x + "px," + o.y + "px) rotate(" + o.rot + "deg) perspective(400px) rotateX(" + o.rx + "deg)";
+      if (o.y > LIMIT * .5) o.c.style.opacity = Math.max(0, 1 - (o.y - LIMIT * .5) / (LIMIT * .5));
+      if (o.y > LIMIT) { o.done = true; o.c.style.opacity = 0; finished++; }
+      else if (Math.random() < .1) { const r = o.c.getBoundingClientRect(); dustAt(r.left + r.width / 2, r.top + r.height / 2); }
+    });
+    if (finished < items.length) raf = requestAnimationFrame(step); else { stop(); if (cb) cb(); }
+  };
+  raf = requestAnimationFrame(step);
 }
 function glitch() {
   if (reduce) return;
@@ -238,6 +291,7 @@ function glitch() {
   setTimeout(() => room.classList.remove("glitching"), 1100);
 }
 function playLines(lines, onDone) {
+  if (crumbler) crumbler.cancel();
   queue = lines.slice(); curDone = onDone || null;
   nextLine();
 }
@@ -259,8 +313,9 @@ function nextLine() {
 }
 function advance() {
   if (!["intro", "hub", "outro"].includes(phase)) return;
+  if (crumbler) { crumbler.skip(); return; }
   if (typer) { typer.finish(); return; }
-  if (lineDone && (queue.length || curDone)) nextLine();
+  if (lineDone && (queue.length || curDone)) { arrow.classList.remove("on"); crumble(dtext, nextLine); }
 }
 function showPhotoCard(src) {
   const pc = $("#photocard");

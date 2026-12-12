@@ -156,7 +156,7 @@ body[data-theme=yes] #bg-yes,body[data-theme=talk] #bg-talk,body[data-theme=late
 #savelabel{display:inline-block;font-family:var(--px);font-size:10px;line-height:1.55;letter-spacing:.5px;background:var(--plum);color:var(--cream);padding:7px 10px 6px;border-radius:9px 9px 0 0;margin-left:12px;max-width:calc(100% - 100px);min-height:26px}
 #savelabel.pop{animation:pop .35s ease}
 @keyframes pop{from{transform:translateY(5px);opacity:.2}to{transform:none;opacity:1}}
-.dbox{position:relative;background:var(--cream);border:var(--line) solid var(--plum);border-radius:16px;box-shadow:6px 6px 0 var(--plum);padding:26px 16px 18px;min-height:clamp(104px,17dvh,150px)}
+.dbox{position:relative;background:rgba(36,23,52,.9);color:#fff6fb;border:var(--line) solid var(--plum);border-radius:16px;box-shadow:6px 6px 0 var(--plum),inset 0 0 0 2px rgba(255,170,220,.28);padding:26px 16px 18px;min-height:clamp(104px,17dvh,150px)}
 .nametag{position:absolute;top:-15px;right:16px;font-family:var(--px);font-size:10px;line-height:1;background:var(--coral);color:var(--cream);border:var(--line) solid var(--plum);border-radius:8px;padding:7px 10px;box-shadow:3px 3px 0 var(--plum)}
 .dscroll{max-height:50dvh;overflow-y:auto;padding-bottom:22px}
 #dtext{font-size:clamp(17px,4.6vw,21px);line-height:1.38}
@@ -396,3 +396,17 @@ body[data-theme=yes] #bg-yes,body[data-theme=talk] #bg-talk,body[data-theme=late
 .waitbig{font-family:var(--px)!important;font-size:15px!important;margin:6px 0 18px!important;line-height:1.3}
 .waitbig b{display:block;font-weight:400;font-size:clamp(46px,16vw,64px);color:var(--coral);text-shadow:4px 4px 0 var(--plum);margin-bottom:4px}
 @keyframes waitin{from{opacity:0;transform:scale(.7) translateY(20px)}to{opacity:1;transform:none}}
+
+/* ---------- floating letters (dialogue + promise) ---------- */
+.lw{display:inline-block;white-space:nowrap;margin:0 .06em 0 0}
+.lc{display:inline-block;color:#fff6fb;opacity:0;will-change:transform,opacity;text-shadow:0 0 .5px #fff,1.5px 1.5px 0 #b4568a,0 0 10px rgba(255,170,220,.5)}
+.lc.in{animation:lcin .6s cubic-bezier(.2,.8,.2,1) forwards,lcbob 3.4s ease-in-out infinite}
+.lc.on{opacity:1;animation:lcbob 3.4s ease-in-out infinite}
+@keyframes lcin{from{opacity:0;filter:blur(6px);transform:translate3d(var(--x),var(--y),0) rotate(var(--r)) scale(.7)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes lcbob{0%,100%{translate:0 0}50%{translate:0 var(--b)}}
+.dbox.crumbling .dscroll{overflow:visible}
+.ldust{position:fixed;z-index:60;width:3px;height:3px;background:rgba(255,200,235,.85);pointer-events:none;animation:ldust .7s ease-out forwards}
+@keyframes ldust{to{opacity:0;transform:translate(var(--dx,0),12px)}}
+#dtext,.pbig{color:#fff6fb}
+.psmall,.psign{color:#ffd9ee}
+@media (prefers-reduced-motion:reduce){.lc,.lc.in,.lc.on{animation:none;opacity:1}}
