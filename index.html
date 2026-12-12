@@ -65,13 +65,17 @@
       <div id="stage"></div>
       <div class="warmglow"></div>
       <div id="photocard" hidden></div>
+      <div id="minimap">
+        <button id="mmToggle" type="button" aria-label="Show or hide the map"></button>
+        <div id="mmTip" role="status"></div>
+        <div id="mmBody"><svg id="mmSvg" viewBox="0 0 92 136" role="group" aria-label="House map"></svg><div id="mmTot"></div></div>
+      </div>
     </div>
 
     <div id="hud" data-mode="intro">
       <button class="hudbtn" id="menuBtn" type="button" aria-label="Menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#3a2447" stroke-width="3" stroke-linecap="round"/></svg>
       </button>
-      <button class="hudbtn wide" id="mapBtn" type="button">MAP</button>
       <button class="pill" id="contBtn" type="button">CONTINUE</button>
       <div id="counters" aria-live="polite">
         <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L4 13C0 9 3 3 8 4C10 4.5 11.500 6 12 7C12.500 6 14 4.500 16 4C21 3 24 9 20 13Z" fill="#ff6b81" stroke="#3a2447" stroke-width="2" stroke-linejoin="round"/></svg><b id="cMem">0</b>/<span id="tMem">12</span></span>
@@ -123,14 +127,6 @@
   </section>
 
   <!-- overlays -->
-  <div class="overlay" id="mapOv" role="dialog" aria-label="Map">
-    <div class="menubox">
-      <h2>WHERE TO?</h2>
-      <div id="mapList"></div>
-      <button class="menu-btn slim" id="mapClose" type="button">BACK</button>
-    </div>
-  </div>
-
   <div class="overlay" id="menuOv" role="dialog" aria-label="Menu">
     <div class="menubox">
       <h2>MENU</h2>

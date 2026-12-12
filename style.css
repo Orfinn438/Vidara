@@ -130,8 +130,8 @@ body[data-theme=yes] #bg-yes,body[data-theme=talk] #bg-talk,body[data-theme=late
 #hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:62px;z-index:12;display:flex;flex-wrap:wrap;align-items:center;gap:8px;pointer-events:none;transition:opacity .5s}
 #hud>*{pointer-events:auto}
 #hud[data-mode=promise],#hud[data-mode=choice],#hud[data-mode=transition]{opacity:0;visibility:hidden}
-#hud[data-mode=intro] #mapBtn,#hud[data-mode=intro] #counters,#hud[data-mode=intro] #contBtn,
-#hud[data-mode=outro] #mapBtn,#hud[data-mode=outro] #counters,#hud[data-mode=outro] #contBtn{display:none}
+#hud[data-mode=intro] #counters,#hud[data-mode=intro] #contBtn,
+#hud[data-mode=outro] #counters,#hud[data-mode=outro] #contBtn{display:none}
 .hudbtn{height:42px;min-width:42px;display:grid;place-items:center;font-family:var(--px);font-size:10px;background:var(--cream);border:var(--line) solid var(--plum);border-radius:10px;box-shadow:3px 3px 0 var(--plum);transition:transform .08s,box-shadow .08s}
 .hudbtn.wide{padding:0 12px}
 .hudbtn svg{width:22px;height:22px}
@@ -410,3 +410,37 @@ body[data-theme=yes] #bg-yes,body[data-theme=talk] #bg-talk,body[data-theme=late
 #dtext,.pbig{color:#fff6fb}
 .psmall,.psign{color:#ffd9ee}
 @media (prefers-reduced-motion:reduce){.lc,.lc.in,.lc.on{animation:none;opacity:1}}
+
+/* ---------- 2.5D depth layers ---------- */
+.px{will-change:transform}
+.px.d1{transform:translate(calc(var(--px,0)*4px),calc(var(--py,0)*4px))}
+.px.d2{transform:translate(calc(var(--px,0)*10px),calc(var(--py,0)*10px))}
+.px.d3{transform:translate(calc(var(--px,0)*18px),calc(var(--py,0)*18px))}
+@media (prefers-reduced-motion:reduce){.px{transform:none!important}}
+
+/* ---------- the little house map ---------- */
+#minimap{position:absolute;right:10px;bottom:10px;z-index:9;width:108px}
+#room:not([data-mode=hub]) #minimap{display:none}
+#mmBody{background:rgba(36,23,52,.76);border:3px solid var(--plum);border-radius:12px;box-shadow:3px 3px 0 var(--plum),inset 0 0 0 2px rgba(255,170,220,.22);padding:7px 7px 6px;box-sizing:border-box}
+#minimap.collapsed #mmBody{display:none}
+#minimap.collapsed{width:auto}
+#mmSvg{width:100%;height:auto;display:block;overflow:visible}
+#mmToggle{position:absolute;top:-12px;left:-8px;z-index:2;min-width:24px;height:24px;padding:0 7px;font-family:var(--px);font-size:9px;background:var(--sun);border:3px solid var(--plum);border-radius:8px;box-shadow:2px 2px 0 var(--plum);line-height:1}
+#minimap.collapsed #mmToggle{position:static;height:34px;padding:0 10px}
+#mmTot{margin-top:5px;text-align:center;font-family:var(--px);font-size:7px;line-height:1.4;color:#fff6fb;letter-spacing:.3px}
+.rm{cursor:pointer;outline:none}
+.rm .lift{transition:transform .15s}
+.rm:hover .lift,.rm.sel .lift,.rm:focus-visible .lift{transform:translateY(-2px)}
+.rm.sel .rim,.rm:focus-visible .rim{stroke:#fff;stroke-width:1.2}
+.rm .pin{display:none}.rm.here .pin{display:block}
+.rm.here .pulse{animation:mmpl 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes mmpl{50%{transform:scale(1.18)}}
+.rm.locked .floor{filter:saturate(.3) brightness(.75)}
+.rm.full .rim{stroke:#ffd86b;stroke-width:1}
+#mmTip{position:absolute;right:-2px;bottom:calc(100% + 10px);width:min(190px,56vw);background:var(--cream);color:var(--plum);border:3px solid var(--plum);border-radius:12px;box-shadow:4px 4px 0 var(--plum);padding:10px 12px;font-size:17px;line-height:1.25;display:none}
+#mmTip.on{display:block}
+#mmTip h4{font-family:var(--px);font-size:10px;line-height:1.5;margin-bottom:4px}
+#mmTip .row{display:flex;justify-content:space-between;gap:8px}
+#mmTip .lk{font-size:15px;display:block;margin-bottom:4px}
+#mmTip button{margin-top:8px;width:100%;font-family:var(--px);font-size:10px;padding:10px;background:var(--sun);border:3px solid var(--plum);border-radius:9px;box-shadow:3px 3px 0 var(--plum)}
+#mmTip button:disabled{background:#ddd;opacity:.7}

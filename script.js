@@ -172,6 +172,21 @@ const stage = $("#stage");
 stage.innerHTML = SC.order.map(id =>
   `<svg class="sc" id="sc-${id}" viewBox="0 -44 400 544" preserveAspectRatio="xMidYMax meet" role="group" aria-label="${CFG.places[id].name}">${SC.render(id, CFG)}</svg>`
 ).join("");
+/* ---------- 2.5D depth: each scene is split into back / furniture / Dara layers that slide at different speeds ---------- */
+function layerize(svg) {
+  const kids = [...svg.children]; let cur = null, curD = 0, seenHs = false;
+  kids.forEach(k => {
+    const isHs = k.classList && k.classList.contains("hs");
+    let d;
+    if (isHs && k.dataset.type === "dara") d = 3;
+    else if (!isHs && k.querySelector && k.querySelector(".dara")) d = 3;
+    else if (isHs) { d = 2; seenHs = true; }
+    else d = seenHs ? 2 : 1;
+    if (!cur || d !== curD) { cur = document.createElementNS("http://www.w3.org/2000/svg", "g"); cur.setAttribute("class", "px d" + d); svg.insertBefore(cur, k); curD = d; }
+    cur.appendChild(k);
+  });
+}
+$$(".sc", stage).forEach(layerize);
 const TOTAL_MEM = Object.keys(CFG.memories).length;
 const TOTAL_STAR = $$(".hs[data-type=star]", stage).length;
 $("#tMem").textContent = TOTAL_MEM; $("#tStar").textContent = TOTAL_STAR;
@@ -184,8 +199,29 @@ function refreshMarks() {
     if (t === "chest") el.classList.toggle("done", found.has("chest"));
   });
   $("#cMem").textContent = found.size; $("#cStar").textContent = stars.size;
+  refreshMap();
   hud.classList.toggle("can", found.size >= CFG.NEED_MEMORIES);
 }
+
+let parX = 0, parY = 0, parTX = 0, parTY = 0, parIn = -1e9;
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+function parAim(x, y) { parTX = x; parTY = y; parIn = performance.now(); }
+addEventListener("pointermove", e => { if (phase === "boot") return; const r = game.getBoundingClientRect(); parAim(clampN(((e.clientX - r.left) / r.width - .5) * 2, -1, 1), clampN(((e.clientY - r.top) / r.height - .5) * 2, -1, 1)); }, { passive: true });
+let tiltOn = false;
+async function enableTilt() {
+  if (tiltOn || !window.DeviceOrientationEvent) return; tiltOn = true;
+  try { if (DeviceOrientationEvent.requestPermission && (await DeviceOrientationEvent.requestPermission()) !== "granted") return; } catch (e) { return; }
+  addEventListener("deviceorientation", e => { if (e.gamma == null) return; parAim(clampN(e.gamma / 22, -1, 1), clampN(((e.beta || 50) - 50) / 22, -1, 1)); });
+}
+(function parLoop(now) {
+  if (!reduce) {
+    if (now - parIn > 3500) { const t = now / 1000; parTX = Math.sin(t * .5) * .55; parTY = Math.cos(t * .4) * .25; }
+    parX += (parTX - parX) * .07; parY += (parTY - parY) * .07;
+    const a = stage.querySelector(".sc.active");
+    if (a) { a.style.setProperty("--px", (-parX).toFixed(3)); a.style.setProperty("--py", (-parY * .6).toFixed(3)); }
+  }
+  requestAnimationFrame(parLoop);
+})(0);
 
 /* ---------- places + time of day ---------- */
 const TOD = ["day", "sunset", "night"];
@@ -197,6 +233,7 @@ function setPlace(id) {
   $$(".sc", stage).forEach(s => s.classList.toggle("active", s.id === "sc-" + id));
   $("#photocard").hidden = true;
   lastAct = Date.now();
+  if (MM.built) { MM.sel = null; $("#mmTip").classList.remove("on"); refreshMap(); }
   if (phase === "hub" || phase === "intro") Music.switchTo(id === "star" ? "star" : id === "her" ? "her" : "main");
 }
 
@@ -327,7 +364,7 @@ function showPhotoCard(src) {
 }
 
 /* ---------- HUD ---------- */
-function setHud(m) { hud.dataset.mode = m; }
+function setHud(m) { hud.dataset.mode = m; room.dataset.mode = m; }
 function openOv(id) { $("#" + id).classList.add("open"); }
 function closeOv(id) { $("#" + id).classList.remove("open"); }
 const anyOverlay = () => $$(".overlay.open").length > 0;
@@ -412,26 +449,79 @@ function openPhoto(i) {
 }
 
 const PLACE_COL = { bedroom: "#ffd1dc", spot: "#b8f0d8", game: "#d9c8ff", night: "#262a63", attic: "#e8c39e", meet: "#4a3b86", her: "#8b1e2d", star: "#3a2f78" };
-/* ---------- map ---------- */
-function openMap() {
-  const list = $("#mapList"); list.innerHTML = "";
-  SC.order.forEach(id => {
-    if (id === "star" && stars.size < TOTAL_STAR) {
-      const l = document.createElement("button");
-      l.type = "button"; l.className = "map-btn locked";
-      l.innerHTML = `<span class="mi" style="background:${PLACE_COL.star}">?</span><span class="mn">???</span><span class="mc">${stars.size}/${TOTAL_STAR} ★</span>`;
-      l.addEventListener("click", () => { closeOv("mapOv"); say(CFG.starLocked, ""); });
-      list.appendChild(l); return;
-    }
-    const ids = Object.keys(CFG.memories).filter(k => CFG.memories[k].place === id);
-    const n = ids.filter(k => found.has(k)).length;
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "map-btn" + (id === place ? " here" : "");
-    b.innerHTML = `<span class="mi" style="background:${PLACE_COL[id]}"></span><span class="mn">${CFG.places[id].name}</span><span class="mc">${n}/${ids.length}</span>`;
-    b.addEventListener("click", () => { closeOv("mapOv"); goPlace(id); });
-    list.appendChild(b);
+/* ---------- the little house map (floor plan, bottom right) ---------- */
+const MM = { NS: "http://www.w3.org/2000/svg", sel: null, built: false, hidden: false };
+try { MM.hidden = localStorage.getItem("dara.exe.v2.map") === "0"; } catch (e) {}
+const MM_GRID = [["attic", "star"], ["bedroom", "game"], ["her", "night"], ["spot", "meet"]];
+const MM_COL = { bedroom: "#ffb3cb", spot: "#8fe0b8", game: "#b99cff", night: "#3b4290", attic: "#e0b184", meet: "#6a58b8", her: "#9c2a3d", star: "#4c40a0" };
+function mmShade(hx, k) { const n = parseInt(hx.slice(1), 16), f = c => Math.max(0, Math.min(255, Math.round(c * k))); return "#" + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map(v => v.toString(16).padStart(2, "0")).join(""); }
+function mmEl(n, a, p) { const e = document.createElementNS(MM.NS, n); for (const k in a) e.setAttribute(k, a[k]); (p || $("#mmSvg")).appendChild(e); return e; }
+function mmStarPts(cx, cy, R, r) { const a = []; for (let i = 0; i < 10; i++) { const q = i % 2 ? r : R, an = -Math.PI / 2 + i * Math.PI / 5; a.push((cx + Math.cos(an) * q).toFixed(1) + "," + (cy + Math.sin(an) * q).toFixed(1)); } return a.join(" "); }
+function buildMap() {
+  const W = 36, H = 24, FR = 5, CX = 40, CW = 12, rows = MM_GRID.length;
+  mmEl("rect", { x: CX - 1.5, y: 2, width: CW + 3, height: rows * 33 + FR - 2, rx: 2, fill: "#2a1a3a" });
+  mmEl("rect", { x: CX, y: 4, width: CW, height: rows * 33 - 4, fill: "#efe2cc" });
+  for (let i = 0; i < rows * 33 - 4; i += 6) mmEl("rect", { x: CX, y: 4 + i, width: CW, height: .8, fill: "rgba(60,36,71,.18)" });
+  MM_GRID.forEach((row, r) => row.forEach((id, c) => {
+    const x = c ? 52 : 4, y = 4 + r * 33, col = MM_COL[id];
+    const g = mmEl("g", { class: "rm", id: "rm-" + id, role: "button", tabindex: "0", "aria-label": CFG.places[id].name }), L = mmEl("g", { class: "lift" }, g);
+    mmEl("rect", { x: x - 2, y: y + H, width: W + 4, height: FR + 2, rx: 1.5, fill: mmShade(col, .45) }, L);
+    mmEl("rect", { x: x - 2, y: y - 2, width: W + 4, height: H + 4, rx: 2, fill: "#2a1a3a", class: "rim" }, L);
+    mmEl("rect", { x, y, width: W, height: H, fill: col, class: "floor" }, L);
+    mmEl("rect", { x, y, width: W, height: 4.5, fill: "rgba(0,0,0,.28)" }, L);
+    mmEl("rect", { x, y, width: W, height: .8, fill: "rgba(255,255,255,.35)" }, L);
+    mmEl("rect", { x: c ? x - 3 : x + W - 1, y: y + 8, width: 4, height: 9, fill: "#efe2cc" }, L);
+    const cx = x + W / 2, cy = y + H / 2 + 2;
+    const I = {
+      bedroom: () => mmEl("path", { d: `M${cx} ${cy + 4}l-5-5c-2-2 0-5 2.5-4.5c1 .2 2 1 2.5 1.8c.5-.8 1.5-1.6 2.5-1.8c2.5-.5 4.5 2.5 2.5 4.5z`, fill: "#ff4d6d" }, L),
+      game: () => { mmEl("rect", { x: cx - 6, y: cy - 3, width: 12, height: 7, rx: 3.5, fill: "#fff8ee" }, L); mmEl("circle", { cx: cx - 2.5, cy: cy + .5, r: 1, fill: "#3a2447" }, L); mmEl("circle", { cx: cx + 2.5, cy: cy + .5, r: 1, fill: "#ff6b81" }, L); },
+      her: () => { mmEl("circle", { cx: cx - 4, cy: cy - 1, r: 2.8, fill: "#fff8ee" }, L); mmEl("circle", { cx: cx + 1, cy: cy + 1, r: 2.2, fill: "#ffd1dc" }, L); mmEl("circle", { cx: cx + 5, cy: cy - 1, r: 1.8, fill: "#b8e6ff" }, L); },
+      night: () => mmEl("path", { d: `M${cx + 2} ${cy - 5}a5.5 5.5 0 1 0 3.5 9a4.5 4.5 0 0 1-3.5-9z`, fill: "#ffe9a8" }, L),
+      attic: () => { mmEl("rect", { x: cx - 5, y: cy - 3, width: 10, height: 7, fill: "#a9744a", stroke: "#3a2447", "stroke-width": .8 }, L); mmEl("rect", { x: cx - 1.5, y: cy - 1, width: 3, height: 2, fill: "#ffd86b" }, L); },
+      star: () => mmEl("polygon", { points: mmStarPts(cx, cy, 6, 2.6), fill: "#ffd86b" }, L),
+      spot: () => { mmEl("rect", { x: cx - 1, y: cy, width: 2, height: 5, fill: "#7a4a2a" }, L); mmEl("circle", { cx, cy: cy - 2, r: 5, fill: "#3fae7a" }, L); },
+      meet: () => { mmEl("rect", { x: cx - .8, y: cy - 4, width: 1.6, height: 10, fill: "#2a1a3a" }, L); mmEl("circle", { cx, cy: cy - 5, r: 2.8, fill: "#ffd86b" }, L); }
+    };
+    I[id]();
+    const pin = mmEl("g", { class: "pin" }, L), pl = mmEl("g", { class: "pulse" }, pin), hx = x + W - 6, hy = y + 6;
+    mmEl("circle", { cx: hx, cy: hy, r: 5, fill: "#2a1a3a" }, pl); mmEl("circle", { cx: hx, cy: hy + .5, r: 3.5, fill: "#ffe0cc" }, pl);
+    mmEl("path", { d: `M${hx - 4} ${hy + .5}c0-6 8-6 8 0c-1-2-2-3-4-3s-3 1-4 3z`, fill: "#241830" }, pl);
+    mmEl("circle", { cx: hx - 1.5, cy: hy + 1, r: .5, fill: "#241830" }, pl); mmEl("circle", { cx: hx + 1.5, cy: hy + 1, r: .5, fill: "#241830" }, pl);
+    g.addEventListener("click", e => { e.stopPropagation(); mmSelect(id); });
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); mmSelect(id); } });
+  }));
+  $("#mmToggle").addEventListener("click", e => { e.stopPropagation(); MM.hidden = !MM.hidden; try { localStorage.setItem("dara.exe.v2.map", MM.hidden ? "0" : "1"); } catch (er) {} mmSelect(null); refreshMap(); });
+  document.addEventListener("click", e => { if (MM.sel && !e.target.closest("#minimap")) mmSelect(null); });
+  MM.built = true; refreshMap();
+}
+const mmCount = id => { const ids = Object.keys(CFG.memories).filter(k => CFG.memories[k].place === id); return [ids.filter(k => found.has(k)).length, ids.length]; };
+function refreshMap() {
+  if (!MM.built) return;
+  const mm = $("#minimap"); mm.classList.toggle("collapsed", MM.hidden);
+  $("#mmToggle").textContent = MM.hidden ? "MAP" : "–";
+  MM_GRID.flat().forEach(id => {
+    const g = $("#rm-" + id);
+    g.classList.toggle("here", id === place); g.classList.toggle("sel", id === MM.sel);
+    g.classList.toggle("locked", id === "star" && stars.size < TOTAL_STAR);
+    g.classList.toggle("full", id !== "star" && mmCount(id)[0] === mmCount(id)[1] && mmCount(id)[1] > 0);
   });
-  openOv("mapOv");
+  $("#mmTot").textContent = "♥ " + found.size + "/" + TOTAL_MEM + "  ★ " + stars.size + "/" + TOTAL_STAR;
+}
+function mmSelect(id) {
+  MM.sel = id; const tip = $("#mmTip");
+  if (!id) { tip.classList.remove("on"); refreshMap(); return; }
+  const locked = id === "star" && stars.size < TOTAL_STAR, [n, m] = mmCount(id);
+  tip.textContent = "";
+  const h = document.createElement("h4"); h.textContent = locked ? "???" : CFG.places[id].name.toUpperCase(); tip.appendChild(h);
+  const row = document.createElement("div"); row.className = "row";
+  const l = document.createElement("span"), r = document.createElement("b");
+  if (locked) { l.textContent = CFG.starLocked; r.textContent = ""; l.className = "lk"; tip.appendChild(l); const s = document.createElement("div"); s.className = "row"; s.innerHTML = "<span>Stars</span><b>" + stars.size + "/" + TOTAL_STAR + " ★</b>"; tip.appendChild(s); }
+  else { l.textContent = "Memories"; r.textContent = n + "/" + m; row.append(l, r); tip.appendChild(row); }
+  const b = document.createElement("button"); b.type = "button";
+  if (locked) { b.textContent = "LOCKED"; b.disabled = true; }
+  else if (id === place) { b.textContent = "YOU ARE HERE"; b.disabled = true; }
+  else { b.textContent = "GO →"; b.addEventListener("click", e => { e.stopPropagation(); mmSelect(null); if (phase === "hub" && !anyOverlay()) goPlace(id); }); }
+  tip.appendChild(b); tip.classList.add("on"); refreshMap();
 }
 function goPlace(id) {
   if (phase !== "hub") return;
@@ -870,6 +960,7 @@ async function begin(fresh) {
   phase = "transition";
   if (fresh) clearSave();
   countEvent("pressed-start");
+  enableTilt();
   Music.start();
   $("#startBtn").blur();
   await wipe(() => {
@@ -915,8 +1006,7 @@ $("#mLeave").addEventListener("click", async () => {
   if (typer) typer.cancel();
   await wipe(() => showEnding("leave"));
 });
-$("#mapBtn").addEventListener("click", () => { if (phase === "hub") openMap(); });
-$("#mapClose").addEventListener("click", () => closeOv("mapOv"));
+buildMap();
 $("#contBtn").addEventListener("click", () => { if (phase === "hub" && !anyOverlay()) startOutro(); });
 $("#miniClose").addEventListener("click", () => closeOv("miniOv"));
 $("#photoOv").addEventListener("click", () => closeOv("photoOv"));
