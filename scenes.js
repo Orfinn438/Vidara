@@ -66,10 +66,12 @@ function card(place, x, y) {
 /* a framed film poster (picture from config.filmPosters[i], drawn film icon if the picture is missing) */
 function filmPoster(i, cx, cy, cfg) {
   const f = (cfg.filmPosters || [])[i] || {}, w = 44, h = 62;
-  return hs("film" + i, "filmposter", String(i), "Her favorite film", [cx - w / 2 - 4, cy - h / 2 - 4, w + 8, h + 8],
+  return hs("film" + i, "filmposter", String(i), f.label || "Her favorite film", [cx - w / 2 - 4, cy - h / 2 - 4, w + 8, h + 8],
     `<g transform="translate(${cx} ${cy})"><rect x="${-w/2-4}" y="${-h/2-4}" width="${w+8}" height="${h+8}" rx="3" fill="#3a2447" ${st(2)}/>` +
     `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="#26495a"/>` +
-    `<circle cx="0" cy="-8" r="13" fill="none" stroke="#fff8ee" stroke-width="2.4"/><circle cx="0" cy="-8" r="3" fill="#fff8ee"/><path d="M-9 -14h0M9 -14h0M-9 -2h0M9 -2h0M0 -21h0M0 5h0" stroke="#fff8ee" stroke-width="4" stroke-linecap="round"/>` +
+    (f.kind === "game"
+      ? `<rect x="-17" y="-18" width="34" height="22" rx="10" fill="#fff8ee"/><path d="M-9 -12v10M-14 -7h10" stroke="#26495a" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="-10" r="2.4" fill="#ff6b81"/><circle cx="13" cy="-5" r="2.4" fill="#ffd86b"/>`
+      : `<circle cx="0" cy="-8" r="13" fill="none" stroke="#fff8ee" stroke-width="2.4"/><circle cx="0" cy="-8" r="3" fill="#fff8ee"/><path d="M-9 -14h0M9 -14h0M-9 -2h0M9 -2h0M0 -21h0M0 5h0" stroke="#fff8ee" stroke-width="4" stroke-linecap="round"/>`) +
     `<path d="M-14 22h28M-10 28h20" stroke="#fff8ee" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>` +
     (f.src ? `<image href="${f.src}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>` : "") +
     `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="none" stroke="#fff8ee" stroke-opacity=".5" stroke-width="1"/></g>`);
@@ -513,7 +515,7 @@ function herroom(cfg) {
   <polygon class="beam" points="342,378 292,262 394,262" fill="url(#hr-beam)"/>
   <rect x="290" y="186" width="104" height="80" rx="3" fill="#e9e1ee" ${st(2.2)}/>
   <rect x="296" y="192" width="92" height="68" fill="#f7f1fb"/>
-  ${(cfg.filmPosters && cfg.filmPosters[0] && cfg.filmPosters[0].src) ? `<image href="${cfg.filmPosters[0].src}" x="296" y="192" width="92" height="68" preserveAspectRatio="xMidYMid slice"/>` : `<circle cx="342" cy="226" r="16" fill="none" stroke="#c0b3cc" stroke-width="3"/><circle cx="342" cy="226" r="4" fill="#c0b3cc"/>`}
+  ${(cfg.filmPosters && cfg.filmPosters[1] && cfg.filmPosters[1].src) ? `<image href="${cfg.filmPosters[1].src}" x="296" y="192" width="92" height="68" preserveAspectRatio="xMidYMid slice"/>` : `<circle cx="342" cy="226" r="16" fill="none" stroke="#c0b3cc" stroke-width="3"/><circle cx="342" cy="226" r="4" fill="#c0b3cc"/>`}
   <rect x="-800" y="334" width="2000" height="12" fill="#4a1f2c" ${st(2)}/>
   ${floor(346, "#2a2030", [376, 410, 450, 500])}
   <ellipse cx="200" cy="438" rx="104" ry="15" fill="#5a1622" ${st(2.4)}/><ellipse cx="200" cy="438" rx="78" ry="10" fill="none" stroke="#ff9db0" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 5"/>

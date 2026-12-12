@@ -211,10 +211,10 @@ window.DARA_CONFIG = {
     ]
   },
 
-  /* ---------- her favorite film: two framed posters (bedroom and game room). Put the pictures in assets/ (portrait works best).
+  /* ---------- two framed pictures: the living room one is her favorite GAME, the game room one is her favorite film. Put the pictures in assets/ (portrait works best).
      Tap one to enlarge it with the caption. Missing pictures show a drawn film-reel frame. ---------- */
   filmPosters: [
-    { src: "assets/film1.jpg", caption: "Her favorite film." },
+    { src: "assets/film1.jpg", caption: "Her favorite game.", label: "Her favorite game", kind: "game" },
     { src: "assets/film2.jpg", caption: "Another one she loves." }
   ],
 
