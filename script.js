@@ -172,21 +172,6 @@ const stage = $("#stage");
 stage.innerHTML = SC.order.map(id =>
   `<svg class="sc" id="sc-${id}" viewBox="0 -44 400 544" preserveAspectRatio="xMidYMax meet" role="group" aria-label="${CFG.places[id].name}">${SC.render(id, CFG)}</svg>`
 ).join("");
-/* ---------- 2.5D depth: each scene is split into back / furniture / Dara layers that slide at different speeds ---------- */
-function layerize(svg) {
-  const kids = [...svg.children]; let cur = null, curD = 0, seenHs = false;
-  kids.forEach(k => {
-    const isHs = k.classList && k.classList.contains("hs");
-    let d;
-    if (isHs && k.dataset.type === "dara") d = 3;
-    else if (!isHs && k.querySelector && k.querySelector(".dara")) d = 3;
-    else if (isHs) { d = 2; seenHs = true; }
-    else d = seenHs ? 2 : 1;
-    if (!cur || d !== curD) { cur = document.createElementNS("http://www.w3.org/2000/svg", "g"); cur.setAttribute("class", "px d" + d); svg.insertBefore(cur, k); curD = d; }
-    cur.appendChild(k);
-  });
-}
-$$(".sc", stage).forEach(layerize);
 const TOTAL_MEM = Object.keys(CFG.memories).length;
 const TOTAL_STAR = $$(".hs[data-type=star]", stage).length;
 $("#tMem").textContent = TOTAL_MEM; $("#tStar").textContent = TOTAL_STAR;
@@ -202,26 +187,6 @@ function refreshMarks() {
   refreshMap();
   hud.classList.toggle("can", found.size >= CFG.NEED_MEMORIES);
 }
-
-let parX = 0, parY = 0, parTX = 0, parTY = 0, parIn = -1e9;
-const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
-function parAim(x, y) { parTX = x; parTY = y; parIn = performance.now(); }
-addEventListener("pointermove", e => { if (phase === "boot") return; const r = game.getBoundingClientRect(); parAim(clampN(((e.clientX - r.left) / r.width - .5) * 2, -1, 1), clampN(((e.clientY - r.top) / r.height - .5) * 2, -1, 1)); }, { passive: true });
-let tiltOn = false;
-async function enableTilt() {
-  if (tiltOn || !window.DeviceOrientationEvent) return; tiltOn = true;
-  try { if (DeviceOrientationEvent.requestPermission && (await DeviceOrientationEvent.requestPermission()) !== "granted") return; } catch (e) { return; }
-  addEventListener("deviceorientation", e => { if (e.gamma == null) return; parAim(clampN(e.gamma / 22, -1, 1), clampN(((e.beta || 50) - 50) / 22, -1, 1)); });
-}
-(function parLoop(now) {
-  if (!reduce) {
-    if (now - parIn > 3500) { const t = now / 1000; parTX = Math.sin(t * .5) * .55; parTY = Math.cos(t * .4) * .25; }
-    parX += (parTX - parX) * .07; parY += (parTY - parY) * .07;
-    const a = stage.querySelector(".sc.active");
-    if (a) { a.style.setProperty("--px", (-parX).toFixed(3)); a.style.setProperty("--py", (-parY * .6).toFixed(3)); }
-  }
-  requestAnimationFrame(parLoop);
-})(0);
 
 /* ---------- places + time of day ---------- */
 const TOD = ["day", "sunset", "night"];
@@ -960,7 +925,6 @@ async function begin(fresh) {
   phase = "transition";
   if (fresh) clearSave();
   countEvent("pressed-start");
-  enableTilt();
   Music.start();
   $("#startBtn").blur();
   await wipe(() => {

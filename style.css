@@ -411,13 +411,6 @@ body[data-theme=yes] #bg-yes,body[data-theme=talk] #bg-talk,body[data-theme=late
 .psmall,.psign{color:#ffd9ee}
 @media (prefers-reduced-motion:reduce){.lc,.lc.in,.lc.on{animation:none;opacity:1}}
 
-/* ---------- 2.5D depth layers ---------- */
-.px{will-change:transform}
-.px.d1{transform:translate(calc(var(--px,0)*4px),calc(var(--py,0)*4px))}
-.px.d2{transform:translate(calc(var(--px,0)*10px),calc(var(--py,0)*10px))}
-.px.d3{transform:translate(calc(var(--px,0)*18px),calc(var(--py,0)*18px))}
-@media (prefers-reduced-motion:reduce){.px{transform:none!important}}
-
 /* ---------- the little house map ---------- */
 #minimap{position:absolute;right:10px;bottom:10px;z-index:9;width:108px}
 #room:not([data-mode=hub]) #minimap{display:none}
